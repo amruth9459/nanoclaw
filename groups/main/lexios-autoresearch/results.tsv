@@ -541,3 +541,4 @@ exp83-fix-exp72-80-regressions-76-docs	2026-04-24	1.0000	76	0.00	Apply all missi
 2026-11-28T08:33:36Z	exp-20261128-032127	Tonight's slot (2026-11-28), experiment #4. Baseline to beat	0.8204	0.8108	0.0	discarded
 2026-11-29T07:23:58Z	exp-20261129-020801	Tonight's slot (2026-11-29), Lexios autoresearch experiment 	0.7892	0.8076	0.0	kept
 2026-11-29T07:45:29Z	exp-20261129-022358	Tonight's slot (2026-11-29), Lexios autoresearch experiment 	0.8076	0.7236	0.0	discarded
+2026-11-29T08:11:47Z	exp-20261129-024529	Tonight's slot (2026-11-29), Lexios autoresearch experiment 	0.8076	0.8155	0.0	kept-uncommitted
