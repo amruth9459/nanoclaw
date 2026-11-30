@@ -7539,7 +7539,7 @@ Priority order (stop enumerating a category once handled, never revisit it). Eve
 
 7. windows: read the exact tag next to each window symbol -- on this kind of plan it is often a bare 1-3 digit number (e.g. "9", "23"), not an alphanumeric code like a door tag, so do not skip a window or omit its tag just because it is a lone number, and do not confuse it with a nearby dimension string; never invent one. Count small or high windows (bathroom, utility, stairwell) too, not just the prominent ones. Many plans repeat the exact same window type across several rooms (same size window in multiple bedrooms, for example) -- list one entry per physical window symbol you can actually see, not one entry per distinct type or size, and keep scanning for every other window that shares a type you have already logged once. Window tags on this kind of drawing usually run in one ascending, mostly-consecutive numeric sequence as you move around the building -- after your first pass, check your own found tags for a gap in that sequence (for example, you have 13 and 15 but not 14) and look again at that specific spot for a real window symbol you may have skipped inside a dense cluster of similar-looking windows; never invent a tag to fill a gap, only look harder for a real one. That gap-check only catches a single isolated miss bracketed by tags you already found on both sides -- it cannot catch several consecutive windows in the same cluster all skipped together, since there is then no bracketing tag to reveal a hole. For that case, sweep each level's exterior wall line once, room by room in one consistent direction, and count every window symbol along it as you go, the same spatial-sweep discipline used below for rooms and doors, rather than relying on tag continuity alone to judge a cluster complete.
 
-rooms: one entry per physical room actually labeled, not per unique name. Repeated names (two "Living Room"s in mirrored units, several "Exam Room"s down a corridor) are separate rooms, each its own entry. This also covers the same generic label recurring at points spread far apart across one level, not only when two copies sit close together -- a label like ROOF on a building with several separate roof sections, or a corridor name repeated down a different, distant wing, is still one new room entry each time you see that exact text printed again at a different, physically distinct spot on the sheet, the same as a repeat found a few words below inside one tight cluster; do not collapse widely separated repeats of a generic label down to a single entry just because they share a name. A tight cluster of several small rooms that all share the identical name sometimes prints that one name two or three times in close succession, each copy overlapping or clipped by the next, instead of once cleanly per room -- when you can actually make out more than one distinguishable copy of that same name stacked together in one spot (not merely one bolder or smudged instance), list one room entry per copy you can tell apart, including a copy that is only partly legible, rather than collapsing the cluster down to its single clearest copy; do not add an extra copy just because an area looks crowded if you cannot actually see a second copy of the text there. Transcribe a partly covered label with the legible part. Many of these labels are themselves clipped abbreviations ending in a period rather than full English words (for example "CMDR.", "SGT.", "MGR.", "ADMIN.", "ELEC.", "CONF.", "SUPV.", "JAN.") -- copy that exact clipped form and its period rather than silently expanding it into the full word it stands for, since writing "Commander" for a label printed "CMDR." is not what transcribing verbatim means here. Some of these clipped labels are instead bare acronyms with no trailing period at all, printed as a short string of capital letters that IS the complete label rather than a shortening of a longer word printed elsewhere (for example "TRMT", "APPMTS", "DTR", "PES", "DIPC", "BMET", "NCOIC", "ADP", "RMO", "BEE", "OH", "WTS", "MSRS", "MDIS") -- copy that acronym exactly as printed and do not expand it into the full term it stands for, the same verbatim principle as the period-terminated case just above, applied here to a label that was never shortened with a period in the first place. When two neighboring room labels sit close enough to print as one running stretch of text with no gap between them (for example one room's label ending exactly where the next room's own tag or name begins, so it reads as a single garbled word), treat it as the two separate labels it actually is and list each as its own room entry, rather than one combined name or dropping the second one. If a label has more than one word or a slash-separated second use, transcribe the whole thing exactly as printed, in order -- do not shorten it down to just its most prominent word, since the qualifier can be what makes it a different room from a plainer same-word room elsewhere on the same sheet (a "WAITING / ACTIVITY AREA" is not the same room as a plain "WAITING"). Some labels end in a trailing instance number set off by a "#" (for example "DTR #4", "DTR #10"), marking one of a numbered series of otherwise near-identical rooms, usually strung along one corridor or wing; apply the same numeric-sequence gap check windows above already uses -- after your first pass, check whether the numbers you found for that series run consecutively, and if one in the middle of a run is missing, look again at that specific spot in the row for the real room carrying it, rather than assuming the series stopped there; never invent a missing number without actually finding its room. On a floor with multiple corridors or wings, sweep them in one consistent spatial order -- for example left to right along the nearest corridor, then the next corridor or wing -- instead of covering the first area you notice thoroughly and the rest more lightly; do this as a single ordered pass, not a second scan, and reuse that same spatial order for doors next.
+rooms: one entry per physical room actually labeled, not per unique name. Repeated names (two "Living Room"s in mirrored units, several "Exam Room"s down a corridor) are separate rooms, each its own entry. This also covers the same generic label recurring at points spread far apart across one level, not only when two copies sit close together -- a label like ROOF on a building with several separate roof sections, or a corridor name repeated down a different, distant wing, is still one new room entry each time you see that exact text printed again at a different, physically distinct spot on the sheet, the same as a repeat found a few words below inside one tight cluster; do not collapse widely separated repeats of a generic label down to a single entry just because they share a name. A tight cluster of several small rooms that all share the identical name sometimes prints that one name two or three times in close succession, each copy overlapping or clipped by the next, instead of once cleanly per room -- when you can actually make out more than one distinguishable copy of that same name stacked together in one spot (not merely one bolder or smudged instance), list one room entry per copy you can tell apart, including a copy that is only partly legible, rather than collapsing the cluster down to its single clearest copy; do not add an extra copy just because an area looks crowded if you cannot actually see a second copy of the text there. Transcribe a partly covered label with the legible part. Many of these labels are themselves clipped abbreviations ending in a period rather than full English words (for example "CMDR.", "SGT.", "MGR.", "ADMIN.", "ELEC.", "CONF.", "SUPV.", "JAN.") -- copy that exact clipped form and its period rather than silently expanding it into the full word it stands for, since writing "Commander" for a label printed "CMDR." is not what transcribing verbatim means here. Some of these clipped labels are instead bare acronyms with no trailing period at all, printed as a short string of capital letters that IS the complete label rather than a shortening of a longer word printed elsewhere (for example "TRMT", "APPMTS", "DTR", "PES", "DIPC", "BMET", "NCOIC", "ADP", "RMO", "BEE", "OH", "WTS", "MSRS", "MDIS") -- copy that acronym exactly as printed and do not expand it into the full term it stands for, the same verbatim principle as the period-terminated case just above, applied here to a label that was never shortened with a period in the first place. When two neighboring room labels sit close enough to print as one running stretch of text with no gap between them (for example one room's label ending exactly where the next room's own tag or name begins, so it reads as a single garbled word), treat it as the two separate labels it actually is and list each as its own room entry, rather than one combined name or dropping the second one. If a label has more than one word or a slash-separated second use, transcribe the whole thing exactly as printed, in order -- do not shorten it down to just its most prominent word, since the qualifier can be what makes it a different room from a plainer same-word room elsewhere on the same sheet (a "WAITING / ACTIVITY AREA" is not the same room as a plain "WAITING"). On a floor with multiple corridors or wings, sweep them in one consistent spatial order -- for example left to right along the nearest corridor, then the next corridor or wing -- instead of covering the first area you notice thoroughly and the rest more lightly; do this as a single ordered pass, not a second scan, and reuse that same spatial order for doors next.
 
 8. doors: each only needs the shared "location" value from above, so list every door symbol as its own entry (one per door, not deduped), including closet, bathroom, pantry, and utility doors, which are the ones a fast pass skips first, sweeping in the same spatial order rooms above just used. Before closing out this level's doors, do one quick cross-check against your own step 7 room count: most private enclosed rooms (cubicles, offices, exam/treatment rooms, toilets, storage closets -- not open corridors or open waiting areas) have their own door, so if this level's door count sits well below its private-room count, look again specifically at any dense row of small adjacent rooms where overlapping swing arcs are the most common reason a real door symbol gets skipped on a first pass -- but still list only a door whose symbol you can actually identify, never one invented just to match the room count. Doors are capped at 160 instances on this image, rooms at 160; windows stay capped at 35; slabs (step 5, above) stays capped at 15. Stop each at its cap in scanning order and move on, do not push past it, and do not return to a finished category later. On a very dense drawing this cap is what keeps the response closing in time at all.
 
@@ -7966,74 +7966,6 @@ DESCRIPTION = (
     "strong evidence the remaining Clinic room gap is legibility, not "
     "vocabulary -- in that case stop adding acronym-pattern words and "
     "look at a different category instead."
-)
-
-EXPERIMENT_NAME = "exp-roomname-numbered-series-gap-check"
-DESCRIPTION = (
-    "Tonight's 4th slot (2026-11-30). Baseline to beat: effective "
-    "F1=0.7931, tonight's fresh orchestrator baseline of this file's "
-    "on-disk state going in (exp-roomname-wts-msrs-mdis-acronym-"
-    "extension, kept-uncommitted 2026-11-29 slot 3, per results.tsv "
-    "unchanged since: slot 1 tonight measured 0.7929 and discarded, "
-    "slot 2 measured 0.7713 and discarded, slot 3 measured 0.7409 and "
-    "discarded, so nothing moved on disk before this edit). Per this "
-    "file's own prior entry's closing instruction ('stop adding "
-    "acronym-pattern words and look at a different category instead' "
-    "if the room count stays flat), this slot deliberately does NOT "
-    "add another vocabulary/acronym rename -- it is a scanning-"
-    "coverage mechanism, the same class as the kept doors-roomcount-"
-    "crosscheck and window-tag-sequence-gap-check edits, applied to "
-    "a pattern neither of those covers.\n\n"
-    "Grepped NBU_MedicalClinic_Arch.ground-truth.json's rooms array "
-    "directly this session for a name containing '#' (confirmed by "
-    "reading the raw file, not inferred): ten entries form two "
-    "numbered series of otherwise near-identical rooms -- 'GEN. DENT. "
-    "DTR #4' through '#10' (seven consecutive dental operatories) and "
-    "'OH DTR #1' through '#3' (three more) -- both presumably strung "
-    "along one dental wing, the same corridor-density pattern that "
-    "already motivated the windows numeric-sequence gap-check (step 7 "
-    "above) and the doors/room-count cross-check in a dense cubicle "
-    "row. No existing rooms: instruction tells the model to check a "
-    "numbered '#N' room series for a skipped middle entry the way the "
-    "windows paragraph already does for window tags -- the existing "
-    "clipped-abbreviation and bare-acronym rules only cover how to "
-    "transcribe a label once seen, not whether a run of near-identical "
-    "numbered labels was scanned completely. Confirmed by direct read "
-    "that Duplex_A_20110907's ground truth has zero room names "
-    "containing '#' -- this change is a provable no-op there.\n\n"
-    "Change (SYSTEM_PROMPT_OVERRIDE rooms: paragraph only, one "
-    "sentence inserted immediately after the existing 'WAITING / "
-    "ACTIVITY AREA' sentence and before the existing spatial-sweep-"
-    "order sentence): states that a trailing '#N' instance number "
-    "marks a numbered series, points back at the windows gap check "
-    "already in the prompt as the mechanism to reuse, and repeats the "
-    "existing never-invent caution in this new context. No cap, "
-    "schema key, item shape, step number, PARAMS, preprocess(), or "
-    "postprocess() touched; every other sentence in the rooms "
-    "paragraph and every other step is left word-for-word as is.\n\n"
-    "No-regression argument: gt_is_minimum is confirmed true for both "
-    "docs per this file's own prior entries, so a room entry this "
-    "instruction surfaces that was not there before costs nothing in "
-    "precision -- the only measurable effect is Clinic rooms recall "
-    "moving up or staying flat, never down, and Duplex is a no-op by "
-    "the direct GT read above, not assumption.\n\n"
-    "Expected magnitude, stated honestly: small and narrow. At most "
-    "ten GT rooms sit in this specific pattern on either eval doc, and "
-    "the instruction can only recover ones the model already visually "
-    "located but silently treated as an already-logged duplicate "
-    "rather than a new numbered instance -- it cannot help a dental "
-    "operatory the model never looked at at all.\n\n"
-    "How to read next slot's log: check Clinic rooms' correct-count "
-    "against this file's 170/269 reference point (2026-11-26 log) and "
-    "specifically whether more 'DTR #' entries appear in the raw "
-    "extraction than before. Confirm doors/wall_types/windows/"
-    "sprinklers and Duplex's full row stay flat against the 0.7931 "
-    "baseline cited above. A flat DTR count means the model is still "
-    "not resolving this specific cluster visually, not that the "
-    "instruction is wrong -- in that case this scanning-coverage "
-    "mechanism should be tried next on a different dense category "
-    "(doors or windows in the same dental wing) rather than repeated "
-    "here, per this slot's own stated scope."
 )
 
 # Extraction parameters (mirror extract.py options)
