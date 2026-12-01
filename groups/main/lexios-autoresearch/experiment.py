@@ -7541,7 +7541,7 @@ Priority order (stop enumerating a category once handled, never revisit it). Eve
 
 rooms: one entry per physical room actually labeled, not per unique name. Repeated names (two "Living Room"s in mirrored units, several "Exam Room"s down a corridor) are separate rooms, each its own entry. This also covers the same generic label recurring at points spread far apart across one level, not only when two copies sit close together -- a label like ROOF on a building with several separate roof sections, or a corridor name repeated down a different, distant wing, is still one new room entry each time you see that exact text printed again at a different, physically distinct spot on the sheet, the same as a repeat found a few words below inside one tight cluster; do not collapse widely separated repeats of a generic label down to a single entry just because they share a name. A tight cluster of several small rooms that all share the identical name sometimes prints that one name two or three times in close succession, each copy overlapping or clipped by the next, instead of once cleanly per room -- when you can actually make out more than one distinguishable copy of that same name stacked together in one spot (not merely one bolder or smudged instance), list one room entry per copy you can tell apart, including a copy that is only partly legible, rather than collapsing the cluster down to its single clearest copy; do not add an extra copy just because an area looks crowded if you cannot actually see a second copy of the text there. Transcribe a partly covered label with the legible part. Many of these labels are themselves clipped abbreviations ending in a period rather than full English words (for example "CMDR.", "SGT.", "MGR.", "ADMIN.", "ELEC.", "CONF.", "SUPV.", "JAN.") -- copy that exact clipped form and its period rather than silently expanding it into the full word it stands for, since writing "Commander" for a label printed "CMDR." is not what transcribing verbatim means here. Some of these clipped labels are instead bare acronyms with no trailing period at all, printed as a short string of capital letters that IS the complete label rather than a shortening of a longer word printed elsewhere (for example "TRMT", "APPMTS", "DTR", "PES", "DIPC", "BMET", "NCOIC", "ADP", "RMO", "BEE", "OH", "WTS", "MSRS", "MDIS") -- copy that acronym exactly as printed and do not expand it into the full term it stands for, the same verbatim principle as the period-terminated case just above, applied here to a label that was never shortened with a period in the first place. When two neighboring room labels sit close enough to print as one running stretch of text with no gap between them (for example one room's label ending exactly where the next room's own tag or name begins, so it reads as a single garbled word), treat it as the two separate labels it actually is and list each as its own room entry, rather than one combined name or dropping the second one. If a label has more than one word or a slash-separated second use, transcribe the whole thing exactly as printed, in order -- do not shorten it down to just its most prominent word, since the qualifier can be what makes it a different room from a plainer same-word room elsewhere on the same sheet (a "WAITING / ACTIVITY AREA" is not the same room as a plain "WAITING"). On a floor with multiple corridors or wings, sweep them in one consistent spatial order -- for example left to right along the nearest corridor, then the next corridor or wing -- instead of covering the first area you notice thoroughly and the rest more lightly; do this as a single ordered pass, not a second scan, and reuse that same spatial order for doors next.
 
-8. doors: each only needs the shared "location" value from above, so list every door symbol as its own entry (one per door, not deduped), including closet, bathroom, pantry, and utility doors, which are the ones a fast pass skips first, sweeping in the same spatial order rooms above just used. Before closing out this level's doors, do one quick cross-check against your own room count from the rooms section above: most private enclosed rooms (cubicles, offices, exam/treatment rooms, toilets, storage closets -- not open corridors or open waiting areas) have their own door, so if this level's door count sits well below its private-room count, look again specifically at any dense row of small adjacent rooms where overlapping swing arcs are the most common reason a real door symbol gets skipped on a first pass -- but still list only a door whose symbol you can actually identify, never one invented just to match the room count. Doors are capped at 160 instances on this image, rooms at 160; windows stay capped at 35; slabs (step 5, above) stays capped at 15. Stop each at its cap in scanning order and move on, do not push past it, and do not return to a finished category later. On a very dense drawing this cap is what keeps the response closing in time at all.
+8. doors: each only needs the shared "location" value from above, so list every door symbol as its own entry (one per door, not deduped), including closet, bathroom, pantry, and utility doors, which are the ones a fast pass skips first, sweeping in the same spatial order rooms above just used. Before closing out this level's doors, do one quick cross-check against your own step 7 room count: most private enclosed rooms (cubicles, offices, exam/treatment rooms, toilets, storage closets -- not open corridors or open waiting areas) have their own door, so if this level's door count sits well below its private-room count, look again specifically at any dense row of small adjacent rooms where overlapping swing arcs are the most common reason a real door symbol gets skipped on a first pass -- but still list only a door whose symbol you can actually identify, never one invented just to match the room count. Doors are capped at 160 instances on this image, rooms at 160; windows stay capped at 35; slabs (step 5, above) stays capped at 15. Stop each at its cap in scanning order and move on, do not push past it, and do not return to a finished category later. On a very dense drawing this cap is what keeps the response closing in time at all.
 
 Rules:
 - Never fabricate or duplicate an element to hit a printed count or caption. Only list what you can actually see. (Step 2's wall_types same-category-different-width case is two distinct types you can see, not a duplicate of one, and is not covered by this rule. Step 4's two code-mandated railings_guards entries per confirmed stair, and step 1's second mirrored stair, are structural near-certainties from code, not fabrication, and are also not covered by this rule.)
@@ -7966,66 +7966,6 @@ DESCRIPTION = (
     "strong evidence the remaining Clinic room gap is legibility, not "
     "vocabulary -- in that case stop adding acronym-pattern words and "
     "look at a different category instead."
-)
-
-EXPERIMENT_NAME = "exp-doors-step7-roomcount-reference-fix"
-DESCRIPTION = (
-    "Tonight's slot (2026-12-01), Lexios autoresearch experiment #1. "
-    "Baseline to beat: effective F1=0.8197, tonight's orchestrator-measured "
-    "baseline of this file's on-disk state going in: Duplex_A_20110907 "
-    "raw=post F1=0.7995, NBU_MedicalClinic_Arch raw=post F1=0.84, phantom "
-    "probes clean (fabricated=0).\n\n"
-    "Mechanism, found by reading the live SYSTEM_PROMPT_OVERRIDE end to end "
-    "this session, not assumed: step 8 (doors) instructs 'do one quick "
-    "cross-check against your own step 7 room count,' but step 7 in this "
-    "prompt's own numbering is windows, not rooms -- rooms is an unnumbered "
-    "paragraph sitting between step 7 (windows) and step 8 (doors) in "
-    "today's live prompt, with no step number of its own anywhere in that "
-    "paragraph. The exact 'step 7 ... room count' wording was introduced by "
-    "exp-doors-roomcount-crosscheck-dense-cubicle-rows (2026-11-26 "
-    "experiment #2, kept 0.7769->0.7937, read directly this session from "
-    "this file's own DESCRIPTION for that slot) and has stood unfixed "
-    "through every kept edit since, including tonight's baseline. Checked "
-    "every other numbered cross-reference in the prompt this session (step "
-    "2's and step 4's references to step 1, step 3's and step 6's "
-    "references to step 2, step 8's reference to step 5 for the slabs cap) "
-    "and confirmed each of those points at the correct category; this is "
-    "the only mismatched reference found.\n\n"
-    "Change (SYSTEM_PROMPT_OVERRIDE step 8 only, one phrase replaced): "
-    "'your own step 7 room count' becomes 'your own room count from the "
-    "rooms section above' -- names the target by content instead of by a "
-    "step number that points at the wrong category. No other word in step "
-    "8, the rooms paragraph, or any other step is touched; no cap, schema "
-    "key, item shape, PARAMS, preprocess(), or postprocess() touched.\n\n"
-    "No-regression argument: this is a pure disambiguation, not a new "
-    "instruction -- the cross-check's substance (compare door count to "
-    "private-room count in dense cubicle rows) is unchanged word for word "
-    "apart from how its target is named. Duplex_A_20110907's doors have "
-    "repeatedly been read at or near 14/14 (100%) in this file's history "
-    "(e.g. the figures cited in exp-doors-roomcount-crosscheck-dense-"
-    "cubicle-rows's own entry) against only 10-11 rooms per level, so the "
-    "cross-check has little room to find anything new there regardless of "
-    "which section it names, and this edit is a provable no-op on that doc "
-    "for the same reason that slot's own entry already established.\n\n"
-    "Expected magnitude, stated honestly: likely small. The sentence's own "
-    "wording ('room count') already disambiguates the intent in plain "
-    "English even with the wrong step number attached, so a capable model "
-    "may already have been inferring the rooms section correctly despite "
-    "the bad reference -- in which case this is a clean no-op. But a wrong "
-    "number pointing at windows (a tag-reading category with no 'count' "
-    "framing of its own) is also a plausible source of the model "
-    "occasionally anchoring on the literal wrong section, especially under "
-    "the tight time budget this prompt repeatedly warns about, so removing "
-    "the ambiguity can only help or do nothing, never hurt.\n\n"
-    "How to read next slot's log: check Clinic doors' correct-count against "
-    "tonight's baseline (effective F1=0.84 for the whole doc; no fresh "
-    "per-category breakdown was available this session, no shell), and "
-    "confirm rooms/wall_types/windows/sprinklers and Duplex's full row stay "
-    "flat. A flat doors count most likely means the model was already "
-    "resolving 'room count' correctly from context despite the wrong "
-    "number, not that this fix is wrong -- in that case the next slot "
-    "should look at a different mechanism for Clinic's remaining doors gap "
-    "instead of revisiting this sentence again."
 )
 
 # Extraction parameters (mirror extract.py options)
