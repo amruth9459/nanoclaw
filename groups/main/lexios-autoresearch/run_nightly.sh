@@ -301,7 +301,8 @@ ${RESULTS_HISTORY}
     CLAUDE_BIN="${CLAUDE_BIN:-/opt/homebrew/bin/claude}"
     if [ -x "$CLAUDE_BIN" ]; then
         unset ANTHROPIC_API_KEY
-        echo "$PROMPT" | "$CLAUDE_BIN" --print \
+        # MEMORY_RERANK_OFF: the global memory hook paid Jev about 55k tokens a run to rank Amrut's notes for this prompt
+        echo "$PROMPT" | MEMORY_RERANK_OFF=1 "$CLAUDE_BIN" --print \
             --dangerously-skip-permissions \
             --no-session-persistence \
             --model sonnet \
