@@ -48,6 +48,9 @@ GT_SOURCES_GLOB="$HOME/Lexios/work/eval-*"   # prepare.py copy sources — guard
 mkdir -p "$LOG_DIR"
 
 # ── Configuration ────────────────────────────────────────────────────────────
+# Every Claude this run starts (the edit session, and experiment.py's extraction calls, which inherit this env)
+# skips the global memory hook: it paid Jev about 55k tokens a call to rank Amrut's notes for prompts that never use them.
+export MEMORY_RERANK_OFF=1
 END_HOUR=6                        # Stop at 6 AM
 MAX_EXPERIMENTS=4                 # Fewer, deeper cycles: edit (~10m) + measured run (~20-40m)
 BUDGET_TOTAL=30                   # $ safety ceiling (eval runs are $0 via Max CLI)
@@ -301,8 +304,7 @@ ${RESULTS_HISTORY}
     CLAUDE_BIN="${CLAUDE_BIN:-/opt/homebrew/bin/claude}"
     if [ -x "$CLAUDE_BIN" ]; then
         unset ANTHROPIC_API_KEY
-        # MEMORY_RERANK_OFF: the global memory hook paid Jev about 55k tokens a run to rank Amrut's notes for this prompt
-        echo "$PROMPT" | MEMORY_RERANK_OFF=1 "$CLAUDE_BIN" --print \
+        echo "$PROMPT" | "$CLAUDE_BIN" --print \
             --dangerously-skip-permissions \
             --no-session-persistence \
             --model sonnet \
