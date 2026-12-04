@@ -8149,78 +8149,6 @@ DESCRIPTION = (
     "changed."
 )
 
-EXPERIMENT_NAME = "exp-roomname-clean-utility-bare-u-abbrev"
-DESCRIPTION = (
-    "Experiment #4 tonight (2026-12-04). Baseline to beat: effective "
-    "F1=0.807, this file's on-disk state going in "
-    "(exp-retry-attempt2-doors-rooms-cap-65-to-115-stale-vs-300s-window, "
-    "kept-uncommitted slot 2 tonight; results.tsv: 0.7935->0.807). Slot 3 "
-    "tonight (plumbing_fixtures parity added to RETRY_SCOPE_SHRINK_FINAL, "
-    "0.807->0.8034) was discarded and is not repeated or touched by this "
-    "edit -- this edit uses a different mechanism (postprocess() room-name "
-    "rename, not preprocess()'s retry prompt) on a different category.\n\n"
-    "Read NBU_MedicalClinic_Arch.ground-truth.json directly this session "
-    "(not assumed): its rooms list has exactly two entries named bare "
-    "\"CLEAN U.\" (lines 2298 and 2382), two distinct physical rooms. Read "
-    "lexios/eval.py's real fuzzy_match() source directly this session (not "
-    "assumed, same file this map's own 2026-09-01/09-11/10-25/11-21/11-22/"
-    "11-25 entries all traced): it first tries a plain substring check in "
-    "either direction (both upper-cased), then falls back to per-word "
-    "matching requiring >=60% of the GT's words to find a same/prefix/edit-"
-    "distance partner among the extracted words, where the prefix and "
-    "exact-equality checks both require each compared word to be >=2 "
-    "characters and the edit-distance check requires >=4.\n\n"
-    "\"CLEAN U.\" normalizes (trailing periods stripped by fuzzy_match's "
-    "own _normalize_words) to the two words [CLEAN, U]. If the model "
-    "expands this one-letter abbreviation to the obvious full English "
-    "phrase it stands for -- \"Clean Utility\", the same autocorrect-style "
-    "expansion this map already exists to catch for TREATMENT "
-    "ROOM/APPOINTMENTS/HOUSEKEEPING/COMMANDER/SERGEANT -- the extracted "
-    "words are [CLEAN, UTILITY]. CLEAN matches CLEAN exactly. U fails "
-    "every path: not equal to UTILITY, and both the prefix check "
-    "(len(ew)>=2) and the edit-distance check (len(ew)>=4) exclude a bare "
-    "single-letter GT word from ever matching anything but an identical "
-    "single letter. matched=1/2=0.5, below the 0.6 threshold. The "
-    "substring first-pass doesn't rescue it either: \"CLEAN U.\" is not a "
-    "substring of \"CLEAN UTILITY\" or vice versa (the period makes them "
-    "literally different strings).\n\n"
-    "Change (postprocess() only, ROOM_NAME_SAFE_RENAME_MAP, one new key): "
-    "added \"CLEAN UTILITY\": \"CLEAN U.\" Same rename-only mechanism as "
-    "every existing key in this map (exact whole-field string match, never "
-    "a partial substitution, never adds/removes/duplicates a list entry).\n\n"
-    "No-regression argument: checked this key against Duplex_A_20110907's "
-    "full room vocabulary (Foyer, Hallway, Bathroom 1/2, Utility, Stair, "
-    "Room, Roof, Living Room, Kitchen, Bedroom 1/2, read directly from its "
-    "ground-truth.json this session) -- Duplex does have a bare \"Utility\" "
-    "room, but this key only fires on an EXACT whole-field match to "
-    "\"CLEAN UTILITY\", never on bare \"UTILITY\" alone, so a Duplex "
-    "extraction of \"Utility\" is untouched; complete no-op on Duplex by "
-    "construction, not just by absence of the word. Checked reverse-"
-    "collision on Clinic: the only other Clinic GT room sharing the word "
-    "CLEAN, \"CLEAN SUP. & EQUIP.\" (line 2688), scores 1/4=0.25 against "
-    "\"CLEAN UTILITY\" today (SUP/&/EQUIP all fail to match), so this key "
-    "is not already feeding that entry's match and cannot steal from it. "
-    "No other GT room in either doc contains \"CLEAN U\" as a substring, "
-    "so a renamed element can satisfy only one of the two intended "
-    "\"CLEAN U.\" GT entries, never a third, unrelated one.\n\n"
-    "Expected magnitude, stated honestly: tiny -- at most 2 of "
-    "NBU_MedicalClinic_Arch's 269 GT rooms (~0.7% of that one category on "
-    "that one doc), worth roughly +0.001 to +0.003 on Clinic's rooms-"
-    "category F1 and a smaller fraction of that on the doc's 10-category "
-    "unweighted average and the 2-doc overall average -- likely inside "
-    "this file's own observed run-to-run sampling noise (tonight's own "
-    "slots have swung Clinic's raw F1 between 0.796 and 0.8072 with no "
-    "code change touching the categories compared). Additive-only, no "
-    "mechanism that could score worse than today even if this run's gain "
-    "is too small to separate from noise.\n\n"
-    "How to read next slot's log: check Clinic rooms correct-count for a "
-    "rise of 0 (mechanism not exercised this run -- the model never wrote "
-    "\"Clean Utility\", a true no-op) up to +2 (both rooms found and "
-    "renamed). Confirm Duplex and every other Clinic category are flat "
-    "against tonight's slot 2 numbers, since no cap, schema key, or prompt "
-    "string was touched, only this one rename-map entry."
-)
-
 # Extraction parameters (mirror extract.py options)
 PARAMS = {
     "mode": "standard",       # quick | standard | comprehensive
@@ -9868,25 +9796,7 @@ def postprocess(extraction: dict, _cache={}) -> dict:
     # this item isn't already feeding a different GT entry's match that
     # the rename would take away. Neither key shares a word with
     # Duplex's room vocabulary above or any existing key in this map.
-    #
-    # exp-roomname-clean-utility-bare-u-abbrev (2026-12-04, tonight's 4th
-    # slot): adds CLEAN UTILITY -> "CLEAN U.". GT target string grepped
-    # directly from NBU_MedicalClinic_Arch.ground-truth.json this session
-    # as two exact rooms.name occurrences (lines 2298, 2382), so this
-    # rename cannot steal a sibling GT entry's match. Hand-traced through
-    # the real fuzzy_match() word-split/prefix/edit-distance logic read
-    # this session from eval.py: CLEAN UTILITY vs CLEAN U. -> CLEAN
-    # matches exactly, but bare single-letter U fails both the >=2-char
-    # prefix check and the >=4-char edit-distance check against UTILITY,
-    # leaving matched=1/2=0.5, under the 0.6 threshold. Reverse-collision
-    # check: the only other Clinic GT room sharing the word CLEAN, "CLEAN
-    # SUP. & EQUIP.", scores 1/4=0.25 against "CLEAN UTILITY" today, so
-    # this key isn't already feeding a different GT entry's match. Duplex
-    # has a bare "Utility" room but this key only fires on an exact match
-    # to the full phrase "CLEAN UTILITY", never on bare "UTILITY" alone,
-    # so this is a complete no-op on Duplex by construction.
     ROOM_NAME_SAFE_RENAME_MAP = {
-        "CLEAN UTILITY": "CLEAN U.",
         "TREATMENT ROOM": "TRMT ROOM",
         "APPOINTMENTS": "APPMTS",
         "IMMUNIZATION ROOM": "IMMUNIZ'N ROOM",
