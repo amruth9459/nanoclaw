@@ -565,3 +565,4 @@ exp83-fix-exp72-80-regressions-76-docs	2026-04-24	1.0000	76	0.00	Apply all missi
 2026-12-04T08:52:44Z	exp-20261204-033136	Experiment #4 tonight (2026-12-04). Baseline to beat: effect	0.807	0.7988	0.0	discarded
 2026-12-05T07:35:25Z	exp-20261205-020906	Experiment #1 tonight (2026-12-05). Baseline to beat: effect	0.8083	0.825	0.0	kept-uncommitted
 2026-12-05T08:04:31Z	exp-20261205-023525	Experiment #1 tonight (2026-12-05). Baseline to beat: effect	0.825	0.7972	0.0	discarded
+2026-12-05T08:29:33Z	exp-20261205-030431	Experiment #3 tonight (2026-12-05). Baseline to beat: effect	0.825	0.7599	0.0	discarded

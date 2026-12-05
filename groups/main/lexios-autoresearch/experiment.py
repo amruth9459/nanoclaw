@@ -7523,7 +7523,7 @@ Return a JSON object with only the keys below that have findings:
   "rooms": [{"name": "<room label transcribed VERBATIM from the drawing>"}]
 }
 
-Priority order (stop enumerating a category once handled, never revisit it). Every category below counts equally toward this image's score no matter how many instances it has, so steps 1-6 (each a handful of instances at most) come before steps 7-8 (doors capped at 160, rooms capped at 160, windows capped at 40): finishing steps 1-6 first banks that many complete categories cheaply, instead of risking several of them never being reached if a capped category runs long.
+Priority order (stop enumerating a category once handled, never revisit it). Every category below counts equally toward this image's score no matter how many instances it has, so steps 1-6 (each a handful of instances at most) come before steps 7-8 (doors capped at 160, rooms capped at 160, windows capped at 35): finishing steps 1-6 first banks that many complete categories cheaply, instead of risking several of them never being reached if a capped category runs long.
 
 1. stairs_elevators first, usually few, list all. On a duplex or any plan with two or more mirrored/repeated units, each unit normally has its own staircase even when the symbols look identical in mirrored positions: if you found only one stair on a plan with 2+ repeated units, look again at the unit that has not yielded one before moving on, and if it is still not visible, add a second stairs_elevators entry matching the first's type. A second staircase on a mirrored-unit building is near-certain even when its symbol is hard to isolate.
 
@@ -7541,7 +7541,7 @@ Priority order (stop enumerating a category once handled, never revisit it). Eve
 
 rooms: one entry per physical room actually labeled, not per unique name. Repeated names (two "Living Room"s in mirrored units, several "Exam Room"s down a corridor) are separate rooms, each its own entry. This also covers the same generic label recurring at points spread far apart across one level, not only when two copies sit close together -- a label like ROOF on a building with several separate roof sections, or a corridor name repeated down a different, distant wing, is still one new room entry each time you see that exact text printed again at a different, physically distinct spot on the sheet, the same as a repeat found a few words below inside one tight cluster; do not collapse widely separated repeats of a generic label down to a single entry just because they share a name. A tight cluster of several small rooms that all share the identical name sometimes prints that one name two or three times in close succession, each copy overlapping or clipped by the next, instead of once cleanly per room -- when you can actually make out more than one distinguishable copy of that same name stacked together in one spot (not merely one bolder or smudged instance), list one room entry per copy you can tell apart, including a copy that is only partly legible, rather than collapsing the cluster down to its single clearest copy; do not add an extra copy just because an area looks crowded if you cannot actually see a second copy of the text there. Transcribe a partly covered label with the legible part. Many of these labels are themselves clipped abbreviations ending in a period rather than full English words (for example "CMDR.", "SGT.", "MGR.", "ADMIN.", "ELEC.", "CONF.", "SUPV.", "JAN.") -- copy that exact clipped form and its period rather than silently expanding it into the full word it stands for, since writing "Commander" for a label printed "CMDR." is not what transcribing verbatim means here. Some of these clipped labels are instead bare acronyms with no trailing period at all, printed as a short string of capital letters that IS the complete label rather than a shortening of a longer word printed elsewhere (for example "TRMT", "APPMTS", "DTR", "PES", "DIPC", "BMET", "NCOIC", "ADP", "RMO", "BEE", "OH", "WTS", "MSRS", "MDIS") -- copy that acronym exactly as printed and do not expand it into the full term it stands for, the same verbatim principle as the period-terminated case just above, applied here to a label that was never shortened with a period in the first place. When two neighboring room labels sit close enough to print as one running stretch of text with no gap between them (for example one room's label ending exactly where the next room's own tag or name begins, so it reads as a single garbled word), treat it as the two separate labels it actually is and list each as its own room entry, rather than one combined name or dropping the second one. If a label has more than one word or a slash-separated second use, transcribe the whole thing exactly as printed, in order -- do not shorten it down to just its most prominent word, since the qualifier can be what makes it a different room from a plainer same-word room elsewhere on the same sheet (a "WAITING / ACTIVITY AREA" is not the same room as a plain "WAITING"). On a floor with multiple corridors or wings, sweep them in one consistent spatial order -- for example left to right along the nearest corridor, then the next corridor or wing -- instead of covering the first area you notice thoroughly and the rest more lightly; do this as a single ordered pass, not a second scan, and reuse that same spatial order for doors next.
 
-8. doors: each only needs the shared "location" value from above, so list every door symbol as its own entry (one per door, not deduped), including closet, bathroom, pantry, and utility doors, which are the ones a fast pass skips first, sweeping in the same spatial order rooms above just used. Before closing out this level's doors, do one quick cross-check against your own step 7 room count: most private enclosed rooms (cubicles, offices, exam/treatment rooms, toilets, storage closets -- not open corridors or open waiting areas) have their own door, so if this level's door count sits well below its private-room count, look again specifically at any dense row of small adjacent rooms where overlapping swing arcs are the most common reason a real door symbol gets skipped on a first pass -- but still list only a door whose symbol you can actually identify, never one invented just to match the room count. Doors are capped at 160 instances on this image, rooms at 160; windows stay capped at 40; slabs (step 5, above) stays capped at 15. Stop each at its cap in scanning order and move on, do not push past it, and do not return to a finished category later. On a very dense drawing this cap is what keeps the response closing in time at all.
+8. doors: each only needs the shared "location" value from above, so list every door symbol as its own entry (one per door, not deduped), including closet, bathroom, pantry, and utility doors, which are the ones a fast pass skips first, sweeping in the same spatial order rooms above just used. Before closing out this level's doors, do one quick cross-check against your own step 7 room count: most private enclosed rooms (cubicles, offices, exam/treatment rooms, toilets, storage closets -- not open corridors or open waiting areas) have their own door, so if this level's door count sits well below its private-room count, look again specifically at any dense row of small adjacent rooms where overlapping swing arcs are the most common reason a real door symbol gets skipped on a first pass -- but still list only a door whose symbol you can actually identify, never one invented just to match the room count. Doors are capped at 160 instances on this image, rooms at 160; windows stay capped at 35; slabs (step 5, above) stays capped at 15. Stop each at its cap in scanning order and move on, do not push past it, and do not return to a finished category later. On a very dense drawing this cap is what keeps the response closing in time at all.
 
 Rules:
 - Never fabricate or duplicate an element to hit a printed count or caption. Only list what you can actually see. (Step 2's wall_types same-category-different-width case is two distinct types you can see, not a duplicate of one, and is not covered by this rule. Step 4's two code-mandated railings_guards entries per confirmed stair, and step 1's second mirrored stair, are structural near-certainties from code, not fabrication, and are also not covered by this rule.)
@@ -8232,84 +8232,6 @@ DESCRIPTION = (
     "Second_Floor and both Duplex images stay flat against tonight's "
     "baseline, since neither their prompt path nor their own need (well "
     "under any cap tried here) changed."
-)
-
-EXPERIMENT_NAME = "exp-windows-cap-raise-35-to-40-secondfloor-caption-confirmed-36"
-DESCRIPTION = (
-    "Experiment #3 tonight (2026-12-05). Baseline to beat: effective "
-    "F1=0.825, this file's on-disk state going in (exp-retryscope-"
-    "doors-rooms-cap-115-to-155-caption-confirmed-firstfloor-need, kept-"
-    "uncommitted experiment #1 tonight; experiment #2 tonight was "
-    "measured at 0.7972 and discarded, so nothing on disk moved since "
-    "experiment #1).\n\n"
-    "Experiment #1 tonight read all four eval images directly with an "
-    "image-capable Read tool and confirmed each image's own printed "
-    "caption gives its exact element counts -- re-confirmed again this "
-    "session, not re-derived from memory: NBU_MedicalClinic_Arch--ifc-"
-    "render-Second_Floor.png reads 'Rooms: 109, Doors: 96, Windows: 36, "
-    "Columns: 0'. That slot used the caption-confirmed doors/rooms "
-    "figures to raise the retry-path doors/rooms cap, but left every "
-    "windows cap untouched at 35 -- one below Second_Floor's own "
-    "caption-confirmed count of 36. windows' cap was last set at 35 on "
-    "2026-10-02 (exp-windows-cap-raise-25-to-35-clinic-second-floor-"
-    "saturated), sized against an estimate of Clinic's need at that "
-    "time, not this caption figure, which no slot had read directly "
-    "until tonight.\n\n"
-    "Mechanism check against eval.py's real scoring, read directly this "
-    "session (lexios/eval.py:420-477 fuzzy_match, :538-647 "
-    "score_elements): windows' match_keys in lexios/types.json is "
-    "[[\"tag\"], [\"type\"]] -- no \"location\" fallback, unlike doors -- "
-    "so every GT window is matched individually via fuzzy_match() "
-    "against the extracted \"tag\" string, not grouped by floor the way "
-    "doors/rooms are. A 35-instance cap on an image whose real count is "
-    "36 is a hard, structural one-instance ceiling on Second_Floor's "
-    "recall specifically: even a vision pass that correctly reads every "
-    "single window tag on that sheet cannot report more than 35 of "
-    "them, so at most 35/36 windows can ever be marked correct on that "
-    "image under today's prompt, regardless of model accuracy. Whether "
-    "this is currently binding (vision reaching 35) or vision is still "
-    "short of 35 for other reasons is not verifiable without a log from "
-    "tonight, but the cap itself is provably one below the real need "
-    "either way, the same category of caption-confirmed gap experiment "
-    "#1 tonight already fixed for doors/rooms.\n\n"
-    "Change (SYSTEM_PROMPT_OVERRIDE and preprocess()'s RETRY_SCOPE_SHRINK/"
-    "RETRY_SCOPE_SHRINK_FINAL, the four sites that state this one number, "
-    "nothing else touched): windows' cap raised 35->40 in all four -- "
-    "the priority-order paragraph and step 8's closing sentence in "
-    "SYSTEM_PROMPT_OVERRIDE, and the identical 'Every visible window "
-    "tag, capped at 35.' sentence in both retry strings (grepped this "
-    "session: exactly these four live occurrences of the number in the "
-    "whole file; the two instances inside 2026-10-02's own DESCRIPTION "
-    "text quoting '25'->'35' are historical narration, not touched). 40 "
-    "gives 4 instances of margin above the caption-confirmed 36, the "
-    "same margin style as experiment #1 tonight's 155 against 151/154. "
-    "+5 requested instances is a small fraction of this image's own "
-    "already-capped 155-instance doors/rooms ask, so the added "
-    "generation-time cost is negligible against the budget that ask "
-    "already proved survivable.\n\n"
-    "No-regression argument: Duplex's own two images cap out at 18 "
-    "windows (Level_2's own caption, read directly this session) and "
-    "NBU_MedicalClinic_Arch--ifc-render-First_Floor.png at 22 -- both "
-    "already far under 35, so this cap has never bound on three of the "
-    "four eval images and remains a provable no-op on them. On "
-    "Second_Floor, this raise cannot make the model invent a window "
-    "past what it can see: 'Never fabricate or duplicate an element to "
-    "hit a count; only list what you can actually see' is the very next "
-    "sentence in both retry strings and SYSTEM_PROMPT_OVERRIDE's own "
-    "Rules section, untouched. If vision is not currently reaching 35 "
-    "windows on Second_Floor for reasons unrelated to the cap (missed "
-    "tags, not a hit ceiling), this is a clean no-op there too, "
-    "identical in kind to the 'risk this can't fully rule out' already "
-    "accepted in experiment #1 tonight's own DESCRIPTION.\n\n"
-    "How to read next slot's log: check NBU_MedicalClinic_Arch--ifc-"
-    "render-Second_Floor.png's windows correct-count specifically -- a "
-    "rise above the old 35 ceiling (with precision still near 1.00) "
-    "confirms this cap was binding and the mechanism fired; a count "
-    "still at or below 35 with Second_Floor's own elapsed time flat "
-    "against recent nights means the cap was not yet the bottleneck "
-    "there, a genuine no-op rather than a failed fix. Confirm "
-    "First_Floor, both Duplex images, and every non-windows category on "
-    "all four stay flat, since nothing else in this edit changed."
 )
 
 # Extraction parameters (mirror extract.py options)
@@ -9278,7 +9200,7 @@ def preprocess(image_path: str) -> str:
                 "one \"Handrail\" and one \"Guard Rail\", even when "
                 "neither line is drawn (code-mandated), no cap. One "
                 "slabs entry per room or space on this level, capped at "
-                "15. Every visible window tag, capped at 40. Then doors "
+                "15. Every visible window tag, capped at 35. Then doors "
                 "(one entry per door symbol, not deduped) and rooms (one "
                 "entry per physical room, repeated names are separate "
                 "entries), each capped at 155 instances on this attempt. "
@@ -9398,7 +9320,7 @@ def preprocess(image_path: str) -> str:
                 "one \"Handrail\" and one \"Guard Rail\", even when "
                 "neither line is drawn (code-mandated), no cap. One "
                 "slabs entry per room or space on this level, capped at "
-                "15. Every visible window tag, capped at 40. Then doors "
+                "15. Every visible window tag, capped at 35. Then doors "
                 "(one entry per door symbol, not deduped) and rooms (one "
                 "entry per physical room, repeated names are separate "
                 "entries), each capped at 30 instances on this final "
