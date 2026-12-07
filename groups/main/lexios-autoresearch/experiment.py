@@ -7525,6 +7525,8 @@ Return a JSON object with only the keys below that have findings:
 
 Priority order (stop enumerating a category once handled, never revisit it). Every category below counts equally toward this image's score no matter how many instances it has, so steps 1-6 (each a handful of instances at most) come before steps 7-8 (doors capped at 160, rooms capped at 160, windows capped at 35): finishing steps 1-6 first banks that many complete categories cheaply, instead of risking several of them never being reached if a capped category runs long.
 
+If, while working through steps 1-2, this sheet already shows the institutional-density tell -- a corridor lined with many small, similarly-sized rooms (offices, exam rooms, cubicles, patient rooms) repeating down its length, the kind a hospital, clinic, or office building has and a small house or duplex does not -- treat steps 3-6 as one quick pass each with no optional second look: skip beams' and wall_types' own "look again" re-checks below, list only what you actually see on the first pass through each, and move straight on, so doors and rooms (steps 7-8) keep most of the time that density demands. A sheet that instead reads as a small house, duplex, or any plan with only a handful of rooms per level has no such time pressure -- give steps 1-6 their full treatment there, look-again passes included, exactly as written below.
+
 1. stairs_elevators first, usually few, list all. On a duplex or any plan with two or more mirrored/repeated units, each unit normally has its own staircase even when the symbols look identical in mirrored positions: if you found only one stair on a plan with 2+ repeated units, look again at the unit that has not yielded one before moving on, and if it is still not visible, add a second stairs_elevators entry matching the first's type. A second staircase on a mirrored-unit building is near-certain even when its symbol is hard to isolate.
 
 2. wall_types: every distinct wall category you can identify from linework or a legend, written exactly as shown (space, hyphen, space, e.g. "Interior - Partition", not closed up or bare, minor punctuation drift here is corrected downstream so do not spend extra time re-checking it). If your first pass found 3 or fewer categories, look again specifically at the building's foundation/below-grade level and at any wall shared between two units or tenants, both of which commonly use a distinct construction from typical interior partitions -- but only list a category when you can actually distinguish it by linework or legend, never invent one with no visual basis. Two more categories are easy to miss because they have no special symbol, only a position: "Interior - Furring" is a thin wall built directly against and parallel to another wall, so look for a wall line running close alongside an exterior wall or a thicker wall with only a narrow gap between the two lines. "Interior - Plumbing" is an interior wall that directly borders a bathroom or kitchen fixture area, often the wall immediately next to or between two such rooms. List either only when you can actually see that specific position in the linework, never as a default guess. Note that this renderer sometimes draws a secondary wall segment like this as a thin gray line instead of a normal black wall line, under the same color the legend calls "Other/MEP" even though it is a real wall, not equipment -- so a gray line that traces a wall-like path (running alongside another wall, or along a bathroom/kitchen boundary) is evidence for Furring or Plumbing respectively, while genuine MEP equipment appears as a short symbol or fixture, not a long line tracing a wall's full path. A gray Other/MEP line that does neither of those -- it does not hug or run parallel to another wall line on either side, and it does not border a bathroom/kitchen fixture area -- is not a wall at all; if instead it runs straight through the open interior of a room, corridor, or open span, that is a beam, covered next in step 3, so list it there instead of here. A legend or the linework itself sometimes shows the same category at two different wall widths in the same building -- Furring in particular, since a thin furring strip against one wall and a thicker one elsewhere are both common on a single building, and Foundation for the same reason, since a foundation or below-grade wall is frequently poured at one thickness under an exterior or load-bearing wall above and a visibly different, often thinner, thickness under an interior wall or at a stepped/retaining section elsewhere on the same level: when you can actually see two visually distinct widths for the same category (Furring, Foundation, or any other category named in this step), list that category twice, once per width you can see -- two different widths are two distinct wall types, not a duplicate of one, so Rule 1's duplicate restriction below does not apply to this case. Only do this when a second, differently-sized instance is actually visible, never as a default guess. Two more categories have their own distinct tell: "Interior - Rated" is a fire-rated wall, commonly marked by its own hour-rating printed directly on or beside the wall line as a short numeric tag (e.g. "1-HR", "2-HR") -- transcribe the rating into your type_id exactly as tagged, only when that printed tag is actually visible, never a default guess. "Interior - Toilet Partition" is a thin, non-structural divider used only between individual stalls inside a restroom, drawn as a noticeably thinner line than any other wall on the sheet -- list it only when you can see that specific thin-stall pattern inside a restroom, never as a default guess. One more category needs a different kind of check, since it is identified by what it is rather than by a unique linework pattern: "Party Wall" is the wall shared between two separate units on a duplex or any plan with two or more separate residential units, and is near-certain to be built and labeled as this distinct type rather than a standard interior partition, the same construction-code certainty step 1 already uses for a second mirrored stair -- locate that specific shared wall between units and list it as "Party Wall" even when its linework looks similar to an ordinary interior wall nearby, but only when that shared-unit wall is actually visible on this level, never on a level with no second unit.
@@ -8508,6 +8510,65 @@ DESCRIPTION = (
     "should then be narrowed, not widened further. Duplex's two images "
     "have little room to move from this lever specifically; any change "
     "there is most likely ordinary run-to-run variance."
+)
+
+EXPERIMENT_NAME = "exp-conditional-early-step-budget-institutional-density-tell"
+DESCRIPTION = (
+    "Tonight's slot #4 (2026-12-07). Baseline to beat: effective F1=0.8123, "
+    "slot 2's kept state (logs/exp-20261207-023505.log) -- the pacing-"
+    "budget-text raise this file currently carries unchanged.\n\n"
+    "Read slot 3's own log directly this session (logs/exp-20261207-"
+    "025857.log, discarded, 0.8123->0.8081 -- its DESCRIPTION/EXPERIMENT_"
+    "NAME block was reverted along with its code, so this is not "
+    "visible anywhere else in this file now). Its hypothesis added one "
+    "unconditional sentence capping steps 1-6 to roughly a third of the "
+    "stated budget on every image. Result, read from its own log: Clinic "
+    "gained hard -- doors 160/254->219/254, rooms 167/269->195/269, "
+    "windows 57/58->58/58 -- but Duplex dropped, 0.819->0.799 (wall_types "
+    "4/8->3/8, windows 14/24->13/24), for a worse net average.\n\n"
+    "Diagnosis, checked against this file's own elapsed-time numbers "
+    "already on record (slot 2's log, same baseline Duplex images): "
+    "Duplex Level_1/Level_2 land at 106.3s/123.0s, well under even the "
+    "PRE-raise 180s target -- this doc was never time-constrained to "
+    "begin with. The blanket cap truncated steps 1-6's optional second "
+    "looks (step 2 wall_types' own 'look again' re-check, specifically) "
+    "on that image regardless of its real slack, because the model paces "
+    "to the instruction it is given, not to a clock it cannot see -- the "
+    "same paces-to-the-stated-number mechanism slot 2's own DESCRIPTION "
+    "already established tonight. Clinic needed the protection; Duplex "
+    "paid its cost for nothing.\n\n"
+    "Change (SYSTEM_PROMPT_OVERRIDE only, one paragraph added to the "
+    "existing priority-order intro, right after it, nothing else "
+    "touched): the steps 1-6 budget squeeze now fires only when the "
+    "model observes an institutional-density tell for itself in steps "
+    "1-2 -- a corridor lined with many small, similarly-sized repeating "
+    "rooms (offices, exam rooms, cubicles, patient rooms), the pattern a "
+    "hospital/clinic/office building has and a small house or duplex "
+    "does not -- rather than firing unconditionally on every image. A "
+    "sheet reading as a small house or duplex still gets the original, "
+    "unmodified steps 1-6 instructions below in full, look-again passes "
+    "included, because the new paragraph only adds a condition on TOP of "
+    "them and changes no word of the steps themselves. No cap number, "
+    "schema key, item shape, PARAMS, preprocess(), or postprocess() "
+    "touched.\n\n"
+    "No-regression argument: this is strictly narrower than slot 3's "
+    "version, not a new mechanism -- on any image the model judges "
+    "dense, behavior is identical to slot 3's (already measured: large "
+    "Clinic gain); on any image it judges sparse, behavior reverts to "
+    "pre-slot-3 (already measured at 0.819, slot 2's own Duplex result, "
+    "since the only textual difference on that branch is this new "
+    "paragraph never applying). The failure mode would be the model "
+    "misjudging density on one of these two docs specifically, which "
+    "the next log makes directly visible.\n\n"
+    "How to read next log: confirm Duplex's wall_types/windows hold at "
+    "4/8 and 14/24 (or better) while Clinic's doors/rooms/windows hold "
+    "at or above slot 3's 219/254, 195/269, 58/58 -- that combination is "
+    "the conditional actually discriminating the two docs correctly. If "
+    "Duplex regresses anyway, the model read its own small residential "
+    "plan as institutionally dense (a density-tell wording problem); if "
+    "Clinic's gains vanish, it read a dense hospital corridor as a "
+    "duplex (same problem, opposite direction) -- either points at the "
+    "tell's wording, not at reverting the conditional structure itself."
 )
 
 # Extraction parameters (mirror extract.py options)
