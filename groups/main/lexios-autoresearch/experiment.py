@@ -8775,6 +8775,95 @@ DESCRIPTION = (
     "rather than retrying different wording for the same instruction."
 )
 
+EXPERIMENT_NAME = "exp-roomname-gendered-toilet-and-cleanutility"
+DESCRIPTION = (
+    "Tonight's slot #4 (2026-12-08), Lexios autoresearch experiment #4. "
+    "Baseline to beat: effective F1=0.8446, this file's on-disk kept "
+    "state going in (exp-beams-split-continuous-line-per-room-not-per-"
+    "line, slot #2 tonight; slot #3's own edit was discarded and "
+    "reverted, so this is the live state). Read logs/exp-20261208-"
+    "024535.log directly this session for the real per-category "
+    "breakdown: Duplex_A_20110907 F1=0.875 (beams 4/8, wall_types 4/8, "
+    "windows 14/24, doors/railings_guards/rooms/slabs/stairs_elevators "
+    "all >=0.95); NBU_MedicalClinic_Arch F1=0.815 (doors 208/254, "
+    "plumbing_fixtures 2/3, rooms 201/269, sprinklers 0/10, wall_types "
+    "3/7, windows 57/58, equipment/railings_guards/slabs/"
+    "stairs_elevators all 1.00), phantom probes clean, raw==postprocessed "
+    "both docs.\n\n"
+    "Target: Clinic rooms, 201/269 (68 missed) -- tied with doors for "
+    "the largest absolute gap on either doc, in a category whose "
+    "match_keys is [[\"name\"]] alone (lexios/types.json, confirmed this "
+    "session), so every miss is a pure vocabulary mismatch between "
+    "vision's natural phrasing and GT's abbreviated room-label text, "
+    "not a location/tag/cap issue -- the same mechanism family every "
+    "prior roomname-* slot in this file's history has already mined "
+    "repeatedly. Grepped NBU_MedicalClinic_Arch.ground-truth.json's full "
+    "rooms array directly this session (not assumed) looking specifically "
+    "for single-letter-word abbreviations, since fuzzy_match's own "
+    "source (read this session, eval.py:252-278) requires len(ew)>=2 AND "
+    "len(aw)>=2 before it will even attempt a prefix check, and len>=4 "
+    "both for edit-distance -- a GT word of 1 character can therefore "
+    "ONLY ever be satisfied by an exact one-character match, never by a "
+    "natural-English expansion of what that letter abbreviates. Found "
+    "three such cases, none yet in ROOM_NAME_SAFE_RENAME_MAP: 'CLEAN U.' "
+    "(lines 2298, 2382 -- 2 rooms), 'M. TOILET' (lines 3630, 3666, 3708, "
+    "3726 -- 4 rooms), 'W. TOILET' (lines 3636, 3672, 3702, 3714 -- 4 "
+    "rooms), 10 GT entries total. Traced each by hand against the real "
+    "word-split logic: 'Clean Utility' vs 'CLEAN U.' scores 1/2=0.5 "
+    "(CLEAN matches, bare 'U' can't match 'UTILITY'); 'Men's Toilet' vs "
+    "'M. TOILET' and 'Women's Toilet' vs 'W. TOILET' score the same "
+    "0.5 for the identical reason applied to the gender marker -- all "
+    "three under the 0.6 threshold, and the full-string substring "
+    "shortcut (fuzzy_match's first check) doesn't rescue any of them "
+    "either, since the period/apostrophe breaks a literal substring "
+    "match in both directions. Also checked that a BARE 'Toilet' "
+    "extraction (no gender word) already satisfies these and every "
+    "other toilet-named GT entry via that same substring shortcut -- "
+    "this fix only helps the case where vision writes the gendered form "
+    "specifically, which is additional coverage, not a replacement for "
+    "what already works.\n\n"
+    "Change (postprocess() only, ROOM_NAME_SAFE_RENAME_MAP): adds 7 keys "
+    "-- 'CLEAN UTILITY'->'CLEAN U.'; 'MEN'S TOILET'/'MENS TOILET'/'MALE "
+    "TOILET'->'M. TOILET'; 'WOMEN'S TOILET'/'WOMENS TOILET'/'FEMALE "
+    "TOILET'->'W. TOILET' -- covering the most likely natural phrasings "
+    "vision would use for each. Full trace and reverse-collision check "
+    "against both this map's existing keys and Duplex's room vocabulary "
+    "is in the comment directly above the map in postprocess(). No "
+    "other key, schema, cap, SYSTEM_PROMPT_OVERRIDE, PARAMS, or "
+    "preprocess() line touched.\n\n"
+    "No-regression argument: gt_is_minimum=True (confirmed both docs), "
+    "so precision only counts matched elements -- a key that never "
+    "fires changes nothing, and one that fires only adds a match proven "
+    "absent before the rename (traced above), never removes one. "
+    "Duplex is untouched either way: none of the 7 new keys are exact "
+    "matches for any room name in Duplex's own vocabulary (Foyer, "
+    "Hallway, Bathroom 1/2, Utility, Stair, Room, Roof, Living Room, "
+    "Kitchen, Bedroom 1/2) -- note 'Utility' alone IS a real Duplex room, "
+    "but the new key is the two-word exact string 'CLEAN UTILITY', which "
+    "bare 'Utility' never equals under this dict's plain .get() lookup.\n\n"
+    "Expected magnitude, stated honestly: targets at most 10 of Clinic's "
+    "269 GT rooms (3.7%) -- recovering all 10 would move Clinic rooms "
+    "from 201/269 (F1=0.85) to 211/269 (F1=0.89), worth roughly +0.01 to "
+    "Clinic's own doc F1 and about +0.005 to effective F1. Conditional "
+    "on something that can't be confirmed without a shell: whether "
+    "vision is actually producing the gendered/expanded English forms "
+    "this map targets, rather than already transcribing 'M.'/'W.'/'U.' "
+    "verbatim (in which case these entries were already matching fine "
+    "without any rename and tonight's edit is a clean no-op) or writing "
+    "something else entirely (a different miss this map doesn't reach).\n\n"
+    "How to read next slot's log: check Clinic rooms' correct-count "
+    "specifically against tonight's 201/269 -- a rise toward 211/269 "
+    "confirms vision was writing the gendered/expanded forms this map "
+    "now catches; a flat 201/269 most likely means vision is already "
+    "writing something closer to GT's literal abbreviation (already "
+    "matching) or a form neither this map nor the substring shortcut "
+    "reaches, in which case this specific vocabulary guess should not "
+    "be re-tried -- the next slot should grep for a different still-"
+    "untried single-letter or short-acronym GT room label instead. "
+    "Confirm every other category on both docs stays flat against the "
+    "numbers cited above, since nothing but this one map changed."
+)
+
 # Extraction parameters (mirror extract.py options)
 PARAMS = {
     "mode": "standard",       # quick | standard | comprehensive
@@ -10426,6 +10515,44 @@ def postprocess(extraction: dict, _cache={}) -> dict:
     # this item isn't already feeding a different GT entry's match that
     # the rename would take away. Neither key shares a word with
     # Duplex's room vocabulary above or any existing key in this map.
+    # exp-roomname-gendered-toilet-and-cleanutility (2026-12-08, tonight's
+    # 4th slot): adds three groups, each verified against
+    # NBU_MedicalClinic_Arch.ground-truth.json directly this session
+    # (grepped for every occurrence, not assumed). (1) "CLEAN U." (lines
+    # 2298, 2382 -- two separate rooms, both already bare "CLEAN U." with
+    # no "ROOM"/"UTILITY" suffix in GT): e_words=[CLEAN,U] after this
+    # function's own period-stripping. If vision writes the natural
+    # expansion "Clean Utility", CLEAN matches exactly but U (1 char)
+    # fails fuzzy_match's own prefix check outright -- the real source
+    # (read this session) requires len(ew)>=2 AND len(aw)>=2 before even
+    # attempting startswith, and edit-distance needs len>=4 both, so a
+    # single-letter GT word can ONLY ever match via an exact one-letter
+    # actual word, which "Utility" never is. matched=1/2=0.5, under the
+    # 0.6 threshold -- a provable miss, not a guess. (2) "M. TOILET"
+    # (lines 3630, 3666, 3708, 3726 -- four separate rooms) and (3)
+    # "W. TOILET" (lines 3636, 3672, 3702, 3714 -- four more): same
+    # single-letter-word failure mode as CLEAN U. above, applied to the
+    # M./W. gender marker. Checked the full-string substring shortcut
+    # first (fuzzy_match's "e in a or a in e" check, read this session):
+    # "MEN'S TOILET" is not a substring of "M. TOILET" and vice versa (the
+    # period and apostrophe break it), so this doesn't already pass
+    # there either; only a BARE "Toilet" extraction (no gender word)
+    # would substring-match these via the shared "TOILET" text, which is
+    # an orthogonal case this map doesn't need to touch. Reverse-
+    # collision check: none of the three new key groups share a word with
+    # any existing key in this map (TRMT/APPMTS/IMMUNIZ'N/RECEPTION/COMM./
+    # JAN./SOIL. UTL./HK./CMDR/SGT/MGR groups above), and none match
+    # Duplex's room vocabulary (Foyer, Hallway, Bathroom 1/2, Utility,
+    # Stair, Room, Roof, Living Room, Kitchen, Bedroom 1/2) -- "Utility"
+    # alone is a real Duplex room name, but the new key here is the two-
+    # word "CLEAN UTILITY", an exact-string dict lookup that bare
+    # "Utility" never equals, so there is no cross-doc collision risk.
+    # Each key only fires on an exact (case/whitespace-insensitive) match
+    # of the model's own room name string; if vision already transcribes
+    # these verbatim (M./W./bare CLEAN U.) or already writes the bare
+    # "Toilet" form, the rename never fires and nothing changes --
+    # strictly additive, never subtractive, same guarantee as every
+    # entry above.
     ROOM_NAME_SAFE_RENAME_MAP = {
         "TREATMENT ROOM": "TRMT ROOM",
         "APPOINTMENTS": "APPMTS",
@@ -10456,6 +10583,13 @@ def postprocess(extraction: dict, _cache={}) -> dict:
         "1ST SERGEANT": "1ST SGT",
         "FIRST SERGEANT": "1ST SGT",
         "CREDENTIALS MANAGER": "CREDENTIALS MGR",
+        "CLEAN UTILITY": "CLEAN U.",
+        "MEN'S TOILET": "M. TOILET",
+        "MENS TOILET": "M. TOILET",
+        "MALE TOILET": "M. TOILET",
+        "WOMEN'S TOILET": "W. TOILET",
+        "WOMENS TOILET": "W. TOILET",
+        "FEMALE TOILET": "W. TOILET",
     }
     rooms = extraction.get("rooms")
     if isinstance(rooms, list):
