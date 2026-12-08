@@ -575,3 +575,4 @@ exp83-fix-exp72-80-regressions-76-docs	2026-04-24	1.0000	76	0.00	Apply all missi
 2026-12-07T07:58:57Z	exp-20261207-023505	Tonight's slot #2 (2026-12-07). Baseline to beat: effective 	0.8121	0.8123	0.0	kept-uncommitted
 2026-12-07T08:16:46Z	exp-20261207-025857	Tonight's slot #3 (2026-12-07). Baseline to beat: effective 	0.8123	0.8081	0.0	discarded
 2026-12-07T08:34:27Z	exp-20261207-031646	Tonight's slot #4 (2026-12-07). Baseline to beat: effective 	0.8123	0.8155	0.0	kept
+2026-12-08T07:45:35Z	exp-20261208-021536	Experiment #1 tonight (2026-12-08). Baseline to beat: effect	0.8085	0.8188	0.0	kept-uncommitted
