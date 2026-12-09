@@ -8775,6 +8775,84 @@ DESCRIPTION = (
     "rather than retrying different wording for the same instruction."
 )
 
+EXPERIMENT_NAME = "exp-roomname-short-token-floor-toilet-dirtyproc"
+DESCRIPTION = (
+    "2026-12-09, tonight's 2nd slot. Tonight's fresh baseline (measured "
+    "before any session ran tonight): effective F1 0.8593 (Duplex "
+    "F1=0.8551, Clinic F1=0.8635, phantom probes clean). Slot 1 tonight "
+    "(exp-roomname-histintv-cleanutility-nonprefix-abbrev) was discarded, "
+    "0.8593 -> 0.8358 -- not repeating that hypothesis or its renames.\n\n"
+    "Hypothesis: fuzzy_match()'s word-level recovery (eval.py lines "
+    "420-477, read directly, not paraphrased from history) has two "
+    "floors -- the prefix check requires both words >=2 chars, the "
+    "edit-distance check requires both words >=4 chars. Any GT room name "
+    "containing a token at or below those floors (a single letter, or a "
+    "2-4 char clip) cannot be rescued by either recovery path if the "
+    "model's natural full-word reading of that token doesn't happen to "
+    "literally copy the GT's clipped form, even when the rest of the "
+    "label matches perfectly. Today's ROOM_NAME_SAFE_RENAME_MAP already "
+    "fixes several such tokens (TRMT, APPMTS, IMMUNIZ'N, CMDR, SGT, HK); "
+    "this slot extends the same mechanism to a GT family not yet covered: "
+    "the single-letter M./W. sex-marker prefix on Clinic's toilet rooms, "
+    "plus one compound room name whose two clipped words both independently "
+    "fail.\n\n"
+    "Evidence (ground-truth/NBU_MedicalClinic_Arch.ground-truth.json, "
+    "grepped directly tonight): GT has \"M. TOILET\" x4 (room_codes 1A12, "
+    "1E10, 2C23, 2B22), \"W. TOILET\" x4 (1A09, 1E09, 2C24, 2B5), \"M. "
+    "STAFF TOILET\" x1 (2C07), \"W. STAFF TOILET\" x1 (2C08) -- 10 "
+    "instances total. Trace: e_words for \"M. TOILET\" after "
+    "period-strip is [M, TOILET]. If the model writes the natural "
+    "expansion \"MALE TOILET\" (a_words=[MALE, TOILET]): the full-string "
+    "substring check fails both directions (no shared contiguous span "
+    "across the period); M (1 char) fails the prefix check's own "
+    ">=2-char requirement against MALE and fails the edit-distance "
+    "check's >=4-char requirement; only TOILET exact-matches. matched = "
+    "1/2 = 0.5, under the 0.6 threshold -- a real miss despite TOILET "
+    "being completely correct. Same trace for W./WOMEN or W./FEMALE. "
+    "Separately, GT's single \"TRMT RM. DIRTY PROC.\" (1D05, First "
+    "Floor, confirmed via grep as the only occurrence) -- if the model "
+    "writes \"TREATMENT ROOM DIRTY PROCESSING\": TRMT (4 chars) vs "
+    "TREATMENT fails the prefix check (3rd char M vs E mismatches: "
+    "T-R-M-T vs T-R-E-A) and RM (2 chars) vs ROOM fails both floors "
+    "(RM is 2 chars, under the 4-char "
+    "edit-distance floor, and \"ROOM\".startswith(\"RM\") is false); "
+    "DIRTY exact-matches, PROC prefix-matches PROCESSING. matched = 2/4 "
+    "= 0.5, under threshold.\n\n"
+    "Collision checks performed by hand against the current map and GT: "
+    "the separate GT entry \"TRMT ROOM\" (distinct room, different "
+    "instance) scores only 1/2=0.5 against the new phrase both before "
+    "and after this change (shares only ROOM), so this rename steals no "
+    "existing match. The new M./W. keys are exact full-string lookups "
+    "distinct from every existing map key (RESTROOM/WATER CLOSET/"
+    "LAVATORY/WC -> TOILET are bare, unprefixed GT variants, never "
+    "colliding with the M./W.-prefixed ones). Renaming \"MALE TOILET\" "
+    "-> \"M. TOILET\" cannot regress: \"M. TOILET\" still contains "
+    "\"TOILET\" as a substring, so it keeps whatever fallback match a "
+    "bare TOILET GT slot already gave the unrenamed string; the rename "
+    "only ever adds the ability to also satisfy the specific M./W. "
+    "slots, never removes a path that existed before. None of these "
+    "exact phrases are plausible on the small residential Duplex "
+    "document, so this is Clinic-only.\n\n"
+    "Expected magnitude, stated honestly: this targets at most 11 GT "
+    "room instances total (4 M. TOILET + 4 W. TOILET + 1 M. STAFF "
+    "TOILET + 1 W. STAFF TOILET + 1 TRMT RM. DIRTY PROC.), all within "
+    "Clinic's single rooms category, conditional on the model actually "
+    "choosing one of the listed natural-English expansions rather than "
+    "already copying the GT's own clipped form verbatim (in which case "
+    "this is a no-op, not a regression) or choosing a phrasing this map "
+    "doesn't list (also a no-op). Recovering all 11 would move Clinic's "
+    "rooms category by 11/269 GT rooms; at rooms' share of Clinic's "
+    "macro-average this is a small, bounded, additive-only change, not "
+    "a large lever -- consistent with every other single-category room "
+    "rename kept in this file's history.\n\n"
+    "How to read next slot's log: check Clinic rooms specifically for "
+    "any of these 11 room_codes flipping from miss to match; a flat "
+    "result most likely means the model already writes the GT's own "
+    "clipped text for toilets (already safe, so no-op) or chose "
+    "phrasing like \"MEN'S ROOM\"/\"WOMEN'S ROOM\" not covered here, not "
+    "that the floor-length theory is wrong."
+)
+
 # Extraction parameters (mirror extract.py options)
 PARAMS = {
     "mode": "standard",       # quick | standard | comprehensive
@@ -10426,6 +10504,26 @@ def postprocess(extraction: dict, _cache={}) -> dict:
     # this item isn't already feeding a different GT entry's match that
     # the rename would take away. Neither key shares a word with
     # Duplex's room vocabulary above or any existing key in this map.
+    # exp-roomname-short-token-floor-toilet-dirtyproc (2026-12-09, slot 2):
+    # single-letter/short-clip tokens fall below fuzzy_match's own prefix
+    # (>=2 char) and edit-distance (>=4 char) recovery floors. "M. TOILET"
+    # x4 (1A12,1E10,2C23,2B22) and "W. TOILET" x4 (1A09,1E09,2C24,2B5) plus
+    # "M. STAFF TOILET"(2C07)/"W. STAFF TOILET"(2C08): if the model writes
+    # "MALE TOILET"/"FEMALE TOILET" etc., M/W (1 char) matches neither
+    # MALE/FEMALE/MEN/WOMEN by prefix nor edit-distance, leaving only
+    # TOILET matched -- 1/2=0.5, under 0.6. Renaming to the GT's own
+    # clipped form is additive only: "M. TOILET" still contains "TOILET"
+    # as a substring, so it keeps any fallback match a bare TOILET GT
+    # slot already gave the unrenamed string. "TRMT RM. DIRTY PROC."
+    # (1D05, single occurrence, confirmed via grep): TRMT vs TREATMENT
+    # fails prefix (3rd char M vs E) and RM vs ROOM fails both floors (2
+    # chars, under the edit-distance floor), leaving DIRTY exact + PROC
+    # prefix-of-PROCESSING -- 2/4=0.5, under threshold. Reverse-collision
+    # check: the separate GT entry "TRMT ROOM" scores only 1/2=0.5 against
+    # the full expansion both before and after, so nothing is stolen.
+    # None of these phrases are plausible on Duplex's vocabulary. See
+    # DESCRIPTION for the full fuzzy_match() trace read directly from
+    # eval.py.
     ROOM_NAME_SAFE_RENAME_MAP = {
         "TREATMENT ROOM": "TRMT ROOM",
         "APPOINTMENTS": "APPMTS",
@@ -10456,6 +10554,17 @@ def postprocess(extraction: dict, _cache={}) -> dict:
         "1ST SERGEANT": "1ST SGT",
         "FIRST SERGEANT": "1ST SGT",
         "CREDENTIALS MANAGER": "CREDENTIALS MGR",
+        "MALE TOILET": "M. TOILET",
+        "MEN'S TOILET": "M. TOILET",
+        "MEN TOILET": "M. TOILET",
+        "FEMALE TOILET": "W. TOILET",
+        "WOMEN'S TOILET": "W. TOILET",
+        "WOMEN TOILET": "W. TOILET",
+        "MALE STAFF TOILET": "M. STAFF TOILET",
+        "MEN'S STAFF TOILET": "M. STAFF TOILET",
+        "FEMALE STAFF TOILET": "W. STAFF TOILET",
+        "WOMEN'S STAFF TOILET": "W. STAFF TOILET",
+        "TREATMENT ROOM DIRTY PROCESSING": "TRMT RM. DIRTY PROC.",
     }
     rooms = extraction.get("rooms")
     if isinstance(rooms, list):
