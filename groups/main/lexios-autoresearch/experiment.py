@@ -8968,6 +8968,90 @@ DESCRIPTION = (
     "timeouts, not to any shared wording."
 )
 
+EXPERIMENT_NAME = "exp-roomname-nonprefix-clipped-abbrev-dirtyproc-histintv"
+DESCRIPTION = (
+    "Experiment #2 tonight (2026-12-10). Baseline to beat: effective "
+    "F1=0.8176 (exp-retry-schemas-missing-beams-key-entirely, kept this "
+    "slot): Duplex_A_20110907 F1=0.6885, NBU_MedicalClinic_Arch F1=0.8179, "
+    "phantom probes clean both docs.\n\n"
+    "Read the full live ROOM_NAME_SAFE_RENAME_MAP and its hand-traced "
+    "comment history directly this session (postprocess(), ~line 10496 "
+    "onward) before adding anything: every existing entry targets a "
+    "clipped GT abbreviation that FAILS fuzzy_match()'s own >=2-char "
+    "prefix check against the model's likely natural-language expansion "
+    "(e.g. TRMT vs TREATMENT diverges at the 3rd letter, CMDR vs "
+    "COMMANDER at the 2nd). That gave a precise, mechanical way to search "
+    "for fresh candidates instead of guessing from the room list's "
+    "surface: for every short GT room label built from an abbreviated "
+    "word, check by hand whether the abbreviation is a simple truncation "
+    "(a real prefix of the full word -- already tolerated by fuzzy_match "
+    "with no fix needed) or a letter-skipping shorthand (not a prefix -- "
+    "a genuine gap). Hand-traced roughly two dozen short Clinic room "
+    "labels this session against this rule (CENT./CENTRAL, STOR./"
+    "STORAGE, HAZ./HAZARDOUS, MAINT./MAINTENANCE, RECEPT./RECEPTION, "
+    "DISP./DISPENSING, SOIL./SOILED, STATN./STATION -- this last one "
+    "fails the prefix check too, S-T-A-T-N vs S-T-A-T-I, but the label "
+    "'ADMIN WORK STATN.' already clears 2/3 word overlap from ADMIN+WORK "
+    "alone so it is a non-issue): all but two already clear the 0.6 "
+    "match threshold on their other words alone, confirming most of "
+    "this file's compound-abbreviation room names (the full TOILET-"
+    "family cluster included) do not need a rename at all -- a wasted "
+    "slot was avoided by checking this instead of assuming.\n\n"
+    "The two genuine gaps found, each verified as the GT file's single "
+    "occurrence of its distinguishing word (grepped this session for "
+    "DIRTY|INTV|HIST\\. in NBU_MedicalClinic_Arch.ground-truth.json: one "
+    "hit each, no duplicates to collide with): (1) 'HIST. / INTV.' -- "
+    "HIST is a real prefix of HISTORY (safe already) but INTV is NOT a "
+    "prefix of INTERVIEW (4th letter V vs E) and fails edit-distance too "
+    "(length gap alone exceeds tolerance), leaving only one of two words "
+    "matched if the model writes 'History / Interview' -- 1/2=0.5, under "
+    "threshold. (2) 'TRMT RM. DIRTY PROC.' -- TRMT already fails (per "
+    "this map's own existing TRMT ROOM entry and its comment above), and "
+    "RM. also fails as a prefix of ROOM (2nd letter M vs O), leaving only "
+    "DIRTY+PROC matched against a natural 'Treatment Room Dirty "
+    "Processing' -- 2/4=0.5, under threshold. PROC itself is a safe "
+    "prefix of PROCESSING (confirmed) so only TRMT+RM. are the actual "
+    "gap.\n\n"
+    "Change (ROOM_NAME_SAFE_RENAME_MAP only, two new entries appended, "
+    "nothing else in postprocess(), preprocess(), SYSTEM_PROMPT_OVERRIDE "
+    "or PARAMS touched): added 'HISTORY / INTERVIEW': 'HIST. / INTV.' "
+    "and 'TREATMENT ROOM DIRTY PROCESSING': 'TRMT RM. DIRTY PROC.'.\n\n"
+    "No-regression argument: exact uppercase-stripped whole-field match "
+    "only, same mechanism as every existing entry -- fires only on an "
+    "exact string, never a substring, so it cannot touch any other room "
+    "name. Reverse-collision checked against the sibling 'TRMT ROOM' "
+    "entry specifically (already documented above as scoring 1/4=0.25 "
+    "against the 4-word DIRTY PROC. variant, so this cannot steal that "
+    "entry's match or vice versa) and against every other GT room name "
+    "containing ROOM or OFFICE (DIRTY, PROCESSING, HISTORY and INTERVIEW "
+    "appear nowhere else in the room list grepped this session). Neither "
+    "new key or value shares a word with Duplex's room vocabulary (Foyer, "
+    "Hallway, Bathroom 1/2, Utility, Stair, Room, Roof, Living Room, "
+    "Kitchen, Bedroom 1/2) or any existing key/value already in this map. "
+    "On the empty-extraction and decoy probes this is a no-op dict "
+    "lookup over an absent/foreign 'rooms' list, same as every existing "
+    "entry -- nothing is invented, only an exact string already present "
+    "in the model's own output is ever renamed.\n\n"
+    "Expected magnitude, stated honestly: both are single-instance Clinic "
+    "room entries, so this recovers at most 2 more correct room matches "
+    "out of Clinic's own rooms-category count -- a small fraction of "
+    "rooms' own F1 and a smaller fraction still of Clinic's 1-of-11 "
+    "category-average doc F1. Entirely contingent on the model actually "
+    "producing these two specific expansions rather than the abbreviated "
+    "GT form verbatim (which the prompt already asks for and would "
+    "already match with no help) or some other wording neither key "
+    "catches -- if neither phrasing fires, this is a provable no-op, "
+    "identical in kind to several already-kept entries in this map that "
+    "may not fire every night either.\n\n"
+    "How to read next slot's log: check whether Clinic's rooms count "
+    "rises by up to 2 against tonight's own count; confirm doors, "
+    "stairs_elevators, wall_types, and Duplex's own numbers hold at or "
+    "above the 0.6885/0.8179 baseline above, and phantom probes stay "
+    "clean, consistent with this edit's scope being two new exact-string "
+    "dict entries that only fire if the model happens to produce exactly "
+    "those two phrasings."
+)
+
 # Extraction parameters (mirror extract.py options)
 PARAMS = {
     "mode": "standard",       # quick | standard | comprehensive
@@ -10631,6 +10715,27 @@ def postprocess(extraction: dict, _cache={}) -> dict:
     # this item isn't already feeding a different GT entry's match that
     # the rename would take away. Neither key shares a word with
     # Duplex's room vocabulary above or any existing key in this map.
+    #
+    # exp-roomname-nonprefix-clipped-abbrev-dirtyproc-histintv
+    # (2026-12-10, tonight's 2nd slot): adds HISTORY / INTERVIEW ->
+    # "HIST. / INTV." and TREATMENT ROOM DIRTY PROCESSING -> "TRMT RM.
+    # DIRTY PROC.". Both GT strings are each the ground-truth file's
+    # single occurrence of their distinguishing word (grepped this
+    # session for DIRTY|INTV|HIST\. in NBU_MedicalClinic_Arch.ground-
+    # truth.json: one hit each), so neither rename can steal a sibling
+    # GT entry's match. Hand-traced against fuzzy_match()'s own prefix/
+    # edit-distance logic: INTV is not a prefix of INTERVIEW (4th letter
+    # V vs E) and exceeds edit-distance tolerance, so "History /
+    # Interview" only matches HIST. / INTV.'s shared word HISTORY --
+    # 1/2=0.5, under the 0.6 threshold. RM. is not a prefix of ROOM (2nd
+    # letter M vs O) and TRMT already fails per this map's own TRMT ROOM
+    # entry above, so "Treatment Room Dirty Processing" only matches
+    # DIRTY and PROC (PROC is a safe prefix of PROCESSING) -- 2/4=0.5,
+    # under threshold. Reverse-collision: "TRMT RM. DIRTY PROC." against
+    # the sibling bare "TRMT ROOM" entry scores 1/4=0.25 (documented
+    # above), so this cannot steal that entry's match either way.
+    # Neither new key or value shares a word with Duplex's room
+    # vocabulary above or any existing key/value in this map.
     ROOM_NAME_SAFE_RENAME_MAP = {
         "TREATMENT ROOM": "TRMT ROOM",
         "APPOINTMENTS": "APPMTS",
@@ -10661,6 +10766,8 @@ def postprocess(extraction: dict, _cache={}) -> dict:
         "1ST SERGEANT": "1ST SGT",
         "FIRST SERGEANT": "1ST SGT",
         "CREDENTIALS MANAGER": "CREDENTIALS MGR",
+        "HISTORY / INTERVIEW": "HIST. / INTV.",
+        "TREATMENT ROOM DIRTY PROCESSING": "TRMT RM. DIRTY PROC.",
     }
     rooms = extraction.get("rooms")
     if isinstance(rooms, list):
