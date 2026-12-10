@@ -9052,96 +9052,6 @@ DESCRIPTION = (
     "those two phrasings."
 )
 
-EXPERIMENT_NAME = "exp-roomname-gendered-toilet-mw-prefix-gap"
-DESCRIPTION = (
-    "Experiment #4 tonight (2026-12-10). Baseline to beat: effective "
-    "F1=0.8659 (exp-roomname-nonprefix-clipped-abbrev-dirtyproc-histintv, "
-    "kept slot 2 tonight per results.tsv; slot 3 tonight, "
-    "exp-retryscope-mirrored-unit-second-stair, measured 0.8259 and was "
-    "discarded/reverted, so the live file is slot 2's state): "
-    "Duplex_A_20110907 F1=0.8874, NBU_MedicalClinic_Arch F1=0.8444, both "
-    "read directly this session from slot 2's own result log "
-    "(logs/exp-20261210-025132.log), phantom probes clean both docs.\n\n"
-    "Grepped NBU_MedicalClinic_Arch.ground-truth.json directly this "
-    "session for every rooms.name value: 'M. TOILET' occurs 4 times "
-    "(lines 3630, 3666, 3708, 3726) and 'W. TOILET' occurs 4 times "
-    "(3636, 3672, 3702, 3714) -- 8 of this doc's 269 rooms, none yet "
-    "covered by the live ROOM_NAME_SAFE_RENAME_MAP (read directly this "
-    "session, ~line 10739 onward). Hand-traced both against eval.py's "
-    "real fuzzy_match() (read directly this session, lines 420-477): "
-    "the top-level substring check ('M. TOILET' in/into a gendered-"
-    "spelling guess) fails, so it falls to the word-split path. "
-    "_normalize_words('M. TOILET') strips the trailing period off 'M.', "
-    "giving e_words=['M','TOILET'] -- a single-character first word. If "
-    "the model writes the natural English gendered form instead of this "
-    "clipped initial (e.g. 'Men's Toilet', 'Mens Toilet', 'Male Toilet' "
-    "for M., or 'Women's Toilet', 'Womens Toilet', 'Female Toilet' for "
-    "W.), that first word ('MEN'S', 'MENS', 'MALE', 'WOMEN'S', 'WOMENS', "
-    "or 'FEMALE') can never match bare 'M'/'W': the prefix check "
-    "requires len(ew)>=2 (here len('M')==1, len('W')==1) and the edit-"
-    "distance check requires len(ew)>=4, so both are structurally "
-    "skipped for a 1-character GT word regardless of what the actual "
-    "word is -- only an exact 'M'=='M' or 'W'=='W' token could ever "
-    "match, which no gendered English word produces. Only 'TOILET' then "
-    "matches, giving matched=1/2=0.5, under the 0.6 threshold -- a "
-    "hard, mechanical gap, not a borderline case. Confirmed the "
-    "parallel compound entries ('M. STAFF TOILET', 'W. STAFF TOILET', "
-    "each 3 GT words) are NOT at the same risk: dropping the M./W. word "
-    "there still leaves 'STAFF'+'TOILET' matched at 2/3=0.667, already "
-    "over threshold, so this slot deliberately targets only the bare "
-    "2-word 'M. TOILET'/'W. TOILET' entries where the math actually "
-    "fails.\n\n"
-    "Reverse-collision check: grepped the same ground-truth file "
-    "case-insensitively for MEN|WOMEN|MALE|FEMALE this session -- the "
-    "only hits are substrings inside unrelated words ('ele-MEN-ts', "
-    "'SPECI-MEN'), no other room, equipment, or any other category "
-    "entry actually uses a gendered word, so none of the 6 new keys "
-    "below can steal a match from a different GT entry. Also grepped "
-    "Duplex_A_20110907's ground-truth.json for the same four roots: "
-    "zero hits (that doc's rooms use 'Bathroom 1'/'Bathroom 2', never "
-    "'Toilet' or any gendered word), so this is a provable no-op on "
-    "Duplex regardless of whether it fires on Clinic. None of the 6 "
-    "new keys collides with any existing key in "
-    "ROOM_NAME_SAFE_RENAME_MAP (checked by reading the full live map "
-    "this session).\n\n"
-    "Change (ROOM_NAME_SAFE_RENAME_MAP only, 6 new entries appended, "
-    "nothing else in postprocess(), preprocess(), SYSTEM_PROMPT_OVERRIDE "
-    "or PARAMS touched): \"MEN'S TOILET\", \"MENS TOILET\", and \"MALE "
-    "TOILET\" all rename to \"M. TOILET\"; \"WOMEN'S TOILET\", \"WOMENS "
-    "TOILET\", and \"FEMALE TOILET\" all rename to \"W. TOILET\" -- "
-    "three spelling variants per gender (apostrophe, no apostrophe, and "
-    "the adjective form) since which one a vision pass actually "
-    "produces is not knowable in advance, the same breadth already used "
-    "for this map's COMMANDER OFFICE / COMMANDER'S OFFICE pair.\n\n"
-    "No-regression argument: same mechanism as every existing entry -- "
-    "exact uppercase-stripped whole-field match only, fires only when "
-    "the model's room name equals one of the 6 new strings exactly, "
-    "never a substring, so it cannot touch any other room name "
-    "(including the already-safe 'M./W. STAFF TOILET' compounds, "
-    "'SPECIMEN TOILET', or bare 'TOILET', none of which equal any new "
-    "key). On the empty-extraction and decoy probes this is a no-op "
-    "dict lookup over an absent/foreign 'rooms' list, same as every "
-    "existing entry -- nothing is invented, only an exact string "
-    "already present in the model's own output is ever renamed.\n\n"
-    "Expected magnitude, stated honestly: up to 8 of Clinic's 269 rooms "
-    "(4 'M. TOILET' + 4 'W. TOILET'), roughly 4x the 2-instance ceiling "
-    "of slot 2's own fix, but entirely contingent on the model actually "
-    "writing one of these 6 specific gendered phrasings rather than the "
-    "clipped 'M./W.' form the prompt's verbatim-abbreviation instruction "
-    "already asks for (which already matches with no help) or some "
-    "other wording none of the 6 keys catches -- if the model already "
-    "complies with the verbatim instruction on every instance, this is "
-    "a provable no-op, identical in kind to several already-kept "
-    "entries in this map.\n\n"
-    "How to read next slot's log: check whether Clinic's rooms "
-    "correct-count rises by up to 8 against tonight's own count; "
-    "confirm doors, stairs_elevators, wall_types, and Duplex's own "
-    "numbers hold at or above the 0.8874/0.8444 baseline above, and "
-    "phantom probes stay clean, consistent with this edit's scope being "
-    "six new exact-string dict entries that only fire if the model "
-    "happens to produce one of these six specific phrasings."
-)
-
 # Extraction parameters (mirror extract.py options)
 PARAMS = {
     "mode": "standard",       # quick | standard | comprehensive
@@ -10826,20 +10736,6 @@ def postprocess(extraction: dict, _cache={}) -> dict:
     # above), so this cannot steal that entry's match either way.
     # Neither new key or value shares a word with Duplex's room
     # vocabulary above or any existing key/value in this map.
-    #
-    # exp-roomname-gendered-toilet-mw-prefix-gap (2026-12-10, tonight's
-    # 4th slot): adds three spelling variants each for MEN'S/WOMEN'S
-    # TOILET -> M./W. TOILET. GT's bare "M. TOILET" (4 occurrences) and
-    # "W. TOILET" (4 occurrences) both normalize to a single-character
-    # first word ("M"/"W") once the trailing period is stripped, which
-    # structurally cannot pass fuzzy_match()'s prefix check (requires
-    # len>=2) or edit-distance check (requires len>=4) against any real
-    # gendered word -- only the shared "TOILET" word can ever match,
-    # giving 1/2=0.5, under the 0.6 threshold, regardless of which
-    # gendered word the model writes. See DESCRIPTION for the full
-    # fuzzy_match() trace and the reverse-collision check (grepped this
-    # session: no other Clinic or Duplex GT entry contains MEN, WOMEN,
-    # MALE, or FEMALE as a real word).
     ROOM_NAME_SAFE_RENAME_MAP = {
         "TREATMENT ROOM": "TRMT ROOM",
         "APPOINTMENTS": "APPMTS",
@@ -10872,12 +10768,6 @@ def postprocess(extraction: dict, _cache={}) -> dict:
         "CREDENTIALS MANAGER": "CREDENTIALS MGR",
         "HISTORY / INTERVIEW": "HIST. / INTV.",
         "TREATMENT ROOM DIRTY PROCESSING": "TRMT RM. DIRTY PROC.",
-        "MEN'S TOILET": "M. TOILET",
-        "MENS TOILET": "M. TOILET",
-        "MALE TOILET": "M. TOILET",
-        "WOMEN'S TOILET": "W. TOILET",
-        "WOMENS TOILET": "W. TOILET",
-        "FEMALE TOILET": "W. TOILET",
     }
     rooms = extraction.get("rooms")
     if isinstance(rooms, list):
