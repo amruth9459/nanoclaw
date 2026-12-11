@@ -7517,13 +7517,13 @@ Return a JSON object with only the keys below that have findings:
   "slabs": [{"location": "<floor level, see above>"}],
   "equipment": [{"type": "<HVAC unit, electrical panel, water heater, if obvious>", "location": "<floor level, see above>"}],
   "plumbing_fixtures": [{"type": "<Toilet, Sink, Tub, Shower, if obvious>", "location": "<nearest legible room number or door tag, NOT a floor level, only if legible>"}],
-  "sprinklers": [{"type": "<Fire Extinguisher Cabinet, if obvious -- despite the key name, this is a wall cabinet, not a ceiling sprinkler head>", "location": "<nearest legible room number or door tag, NOT a floor level, only if legible>"}],
   "windows": [{"tag": "<window number/tag>"}],
   "doors": [{"location": "<floor level, see above>"}],
-  "rooms": [{"name": "<room label transcribed VERBATIM from the drawing>"}]
+  "rooms": [{"name": "<room label transcribed VERBATIM from the drawing>"}],
+  "sprinklers": [{"type": "<Fire Extinguisher Cabinet, if obvious -- despite the key name, this is a wall cabinet, not a ceiling sprinkler head>", "location": "<nearest legible room number or door tag, NOT a floor level, only if legible>"}]
 }
 
-Priority order (stop enumerating a category once handled, never revisit it). Every category below counts equally toward this image's score no matter how many instances it has, so steps 1-6 (each a handful of instances at most) come before steps 7-8 (doors capped at 160, rooms capped at 160, windows capped at 35): finishing steps 1-6 first banks that many complete categories cheaply, instead of risking several of them never being reached if a capped category runs long.
+Priority order (stop enumerating a category once handled, never revisit it). Every category below counts equally toward this image's score no matter how many instances it has, so steps 1-6 (each a handful of instances at most) come before steps 7-8 (doors capped at 160, rooms capped at 160, windows capped at 35), with step 9 (sprinklers) last of all: finishing steps 1-6 first banks that many complete categories cheaply, instead of risking several of them never being reached if a capped category runs long, and sprinklers goes dead last because it has never once produced a real match in this prompt's history -- any time spent on it before doors and rooms finish is time those two higher-yield categories cannot get back.
 
 If, while working through steps 1-2, this sheet already shows the institutional-density tell -- a corridor lined with many small, similarly-sized rooms (offices, exam rooms, cubicles, patient rooms) repeating down its length, the kind a hospital, clinic, or office building has and a small house or duplex does not -- treat steps 3-6 as one quick pass each with no optional second look: skip beams' and wall_types' own "look again" re-checks below, list only what you actually see on the first pass through each, and move straight on, so doors and rooms (steps 7-8) keep most of the time that density demands. A sheet that instead reads as a small house, duplex, or any plan with only a handful of rooms per level has no such time pressure -- give steps 1-6 their full treatment there, look-again passes included, exactly as written below.
 
@@ -7537,13 +7537,15 @@ If, while working through steps 1-2, this sheet already shows the institutional-
 
 5. slabs: this category tracks floor coverage per individual room or enclosed space, not one entry for the whole level. List one slabs entry per real room or space you can identify on this level (bedroom, living area, kitchen, bathroom, closet, hallway, stairwell landing, corridor, etc.), using the same floor-level string as "location". Omit "type" unless a floor material is actually visually distinguishable from another room's. Capped at 15 instances this image. Never invent a room or space that is not really there.
 
-6. Next: equipment, then plumbing_fixtures, then sprinklers. Each has only a handful of real instances, so a full pass costs only a few seconds. equipment: a visible bathroom, restroom, utility, or mechanical room is enough for one entry per such room (omit "type" if no specific unit is legible) -- add an equipment entry at this level's floor-level location for EACH bathroom or restroom you identify, including every one you also log under plumbing_fixtures below (the same real room counts under both keys on this renderer, not just once total). plumbing_fixtures: actively look for toilet, sink, tub, and shower symbols in every bathroom or utility room on the sheet, not just ones that stand out; add an entry when the symbol is visible and you can tell which room contains it, using that room's own number or tag (from its doorway or label, does not have to touch the symbol) as "location"; separately, also fill "type" with the general fixture kind (Toilet, Sink, Tub, Shower) whenever the symbol's shape makes that identifiable too, even when "location" is already filled -- the two fields are not alternatives, fill whichever of them is independently knowable, and omit only the one that truly cannot be told. An ADA-compliant fixture variant -- a grab bar, shower seat, or accessible-stall outline drawn next to a standard fixture -- is typically a smaller or dashed accessory symbol, not the fixture glyph itself, but still counts as one entry under that same fixture's type (e.g. "Shower"); do not skip it just because it looks like an accessory rather than the fixture. Separately, when a room's own printed label names a specific fixture use in words ("Toilet", "Restroom", "Shower", "Specimen Toilet"), not a generic "Bathroom" or "Utility" label, that label alone is enough for one plumbing_fixtures entry even with no fixture symbol drawn, using that room's own door tag or number as "location" -- the same room-label inference equipment already uses above, narrowed here to fixture-specific wording only. This renderer draws no distinct fixture glyph at all for any plumbing fixture -- only walls, doors, windows, and room labels ever appear on the sheet -- so a toilet/sink/tub/shower symbol will essentially never be there to find, and the room-label method just above is the one that actually works on this image type, not a fallback for when a symbol happens to be missing. Apply it exhaustively, not to just the first or clearest instance you notice: a building of this type typically repeats the same fixture-named room label (staff toilet, patient toilet, restroom, and similar) at several separate locations, and each one is its own entry, using that specific room's own tag as "location" every time. sprinklers: despite the key name, this is NOT a ceiling sprinkler head -- look instead for a Fire Extinguisher Cabinet, a small wall-recessed or wall-mounted rectangular cabinet symbol, often near a corridor, exit, or stairwell, sometimes tagged FEC; add an entry when that cabinet symbol is visible, using the same room-or-door-tag "location" rule as plumbing_fixtures above, and fill "type" with "Fire Extinguisher Cabinet" whenever the symbol is identifiable as such. Beyond a visible symbol, or for plumbing_fixtures a fixture-naming room label as described above, never invent an entry across these three, but do not skip a category without having actually scanned for it first.
+6. Next: equipment, then plumbing_fixtures. Each has only a handful of real instances, so a full pass costs only a few seconds. equipment: a visible bathroom, restroom, utility, or mechanical room is enough for one entry per such room (omit "type" if no specific unit is legible) -- add an equipment entry at this level's floor-level location for EACH bathroom or restroom you identify, including every one you also log under plumbing_fixtures below (the same real room counts under both keys on this renderer, not just once total). plumbing_fixtures: actively look for toilet, sink, tub, and shower symbols in every bathroom or utility room on the sheet, not just ones that stand out; add an entry when the symbol is visible and you can tell which room contains it, using that room's own number or tag (from its doorway or label, does not have to touch the symbol) as "location"; separately, also fill "type" with the general fixture kind (Toilet, Sink, Tub, Shower) whenever the symbol's shape makes that identifiable too, even when "location" is already filled -- the two fields are not alternatives, fill whichever of them is independently knowable, and omit only the one that truly cannot be told. An ADA-compliant fixture variant -- a grab bar, shower seat, or accessible-stall outline drawn next to a standard fixture -- is typically a smaller or dashed accessory symbol, not the fixture glyph itself, but still counts as one entry under that same fixture's type (e.g. "Shower"); do not skip it just because it looks like an accessory rather than the fixture. Separately, when a room's own printed label names a specific fixture use in words ("Toilet", "Restroom", "Shower", "Specimen Toilet"), not a generic "Bathroom" or "Utility" label, that label alone is enough for one plumbing_fixtures entry even with no fixture symbol drawn, using that room's own door tag or number as "location" -- the same room-label inference equipment already uses above, narrowed here to fixture-specific wording only. This renderer draws no distinct fixture glyph at all for any plumbing fixture -- only walls, doors, windows, and room labels ever appear on the sheet -- so a toilet/sink/tub/shower symbol will essentially never be there to find, and the room-label method just above is the one that actually works on this image type, not a fallback for when a symbol happens to be missing. Apply it exhaustively, not to just the first or clearest instance you notice: a building of this type typically repeats the same fixture-named room label (staff toilet, patient toilet, restroom, and similar) at several separate locations, and each one is its own entry, using that specific room's own tag as "location" every time. Beyond a visible symbol, or a fixture-naming room label as described above, never invent an entry across these two, but do not skip a category without having actually scanned for it first.
 
 7. windows: read the exact tag next to each window symbol -- on this kind of plan it is often a bare 1-3 digit number (e.g. "9", "23"), not an alphanumeric code like a door tag, so do not skip a window or omit its tag just because it is a lone number, and do not confuse it with a nearby dimension string; never invent one. Count small or high windows (bathroom, utility, stairwell) too, not just the prominent ones. Many plans repeat the exact same window type across several rooms (same size window in multiple bedrooms, for example) -- list one entry per physical window symbol you can actually see, not one entry per distinct type or size, and keep scanning for every other window that shares a type you have already logged once. Window tags on this kind of drawing usually run in one ascending, mostly-consecutive numeric sequence as you move around the building -- after your first pass, check your own found tags for a gap in that sequence (for example, you have 13 and 15 but not 14) and look again at that specific spot for a real window symbol you may have skipped inside a dense cluster of similar-looking windows; never invent a tag to fill a gap, only look harder for a real one. That gap-check only catches a single isolated miss bracketed by tags you already found on both sides -- it cannot catch several consecutive windows in the same cluster all skipped together, since there is then no bracketing tag to reveal a hole. For that case, sweep each level's exterior wall line once, room by room in one consistent direction, and count every window symbol along it as you go, the same spatial-sweep discipline used below for rooms and doors, rather than relying on tag continuity alone to judge a cluster complete.
 
 rooms: one entry per physical room actually labeled, not per unique name. Repeated names (two "Living Room"s in mirrored units, several "Exam Room"s down a corridor) are separate rooms, each its own entry. This also covers the same generic label recurring at points spread far apart across one level, not only when two copies sit close together -- a label like ROOF on a building with several separate roof sections, or a corridor name repeated down a different, distant wing, is still one new room entry each time you see that exact text printed again at a different, physically distinct spot on the sheet, the same as a repeat found a few words below inside one tight cluster; do not collapse widely separated repeats of a generic label down to a single entry just because they share a name. A tight cluster of several small rooms that all share the identical name sometimes prints that one name two or three times in close succession, each copy overlapping or clipped by the next, instead of once cleanly per room -- when you can actually make out more than one distinguishable copy of that same name stacked together in one spot (not merely one bolder or smudged instance), list one room entry per copy you can tell apart, including a copy that is only partly legible, rather than collapsing the cluster down to its single clearest copy; do not add an extra copy just because an area looks crowded if you cannot actually see a second copy of the text there. Some rooms are instead labeled with an explicit numbered sequence rather than a repeated identical name (for example "GEN. DENT. DTR #4", "#5", "#7", or "OH DTR #1", "#2"), especially in a dense row of small similarly-sized rooms where neighboring numbered labels commonly overlap or clip each other -- after your first pass, check your own found numbers in such a sequence for a gap (for example you have #5 and #7 but not #6) and look again at that specific spot for a room label that may have been clipped or skipped by an overlapping neighbor; never invent a number to fill a gap, only look harder for a real one. Transcribe a partly covered label with the legible part. On a duplex or any plan with two or more mirrored/repeated units, if one unit's copy of a room label is fully legible while its mirrored counterpart's own copy instead runs into or overlaps a neighboring door or window tag so only a fragment of it survives (for example "Utili" bleeding into an adjacent door tag), transcribe that fragment as the same full name its legible mirrored counterpart already gave you rather than the bare fragment or a skip -- the two units share the same room program by construction, the same mirrored-unit certainty step 1 already relies on for a second stair, applied here only to completing a fragment you can actually see some of, never to adding a room with no visible trace of it at all. Many of these labels are themselves clipped abbreviations ending in a period rather than full English words (for example "CMDR.", "SGT.", "MGR.", "ADMIN.", "ELEC.", "CONF.", "SUPV.", "JAN.") -- copy that exact clipped form and its period rather than silently expanding it into the full word it stands for, since writing "Commander" for a label printed "CMDR." is not what transcribing verbatim means here. Some of these clipped labels are instead bare acronyms with no trailing period at all, printed as a short string of capital letters that IS the complete label rather than a shortening of a longer word printed elsewhere (for example "TRMT", "APPMTS", "DTR", "PES", "DIPC", "BMET", "NCOIC", "ADP", "RMO", "BEE", "OH", "WTS", "MSRS", "MDIS") -- copy that acronym exactly as printed and do not expand it into the full term it stands for, the same verbatim principle as the period-terminated case just above, applied here to a label that was never shortened with a period in the first place. When two neighboring room labels sit close enough to print as one running stretch of text with no gap between them (for example one room's label ending exactly where the next room's own tag or name begins, so it reads as a single garbled word), treat it as the two separate labels it actually is and list each as its own room entry, rather than one combined name or dropping the second one. If a label has more than one word or a slash-separated second use, transcribe the whole thing exactly as printed, in order -- do not shorten it down to just its most prominent word, since the qualifier can be what makes it a different room from a plainer same-word room elsewhere on the same sheet (a "WAITING / ACTIVITY AREA" is not the same room as a plain "WAITING"). On a floor with multiple corridors or wings, sweep them in one consistent spatial order -- for example left to right along the nearest corridor, then the next corridor or wing -- instead of covering the first area you notice thoroughly and the rest more lightly; do this as a single ordered pass, not a second scan, and reuse that same spatial order for doors next.
 
 8. doors: each only needs the shared "location" value from above, so list every door symbol as its own entry (one per door, not deduped), including closet, bathroom, pantry, and utility doors, which are the ones a fast pass skips first, sweeping in the same spatial order rooms above just used. Before closing out this level's doors, do one quick cross-check against your own step 7 room count: most private enclosed rooms (cubicles, offices, exam/treatment rooms, toilets, storage closets -- not open corridors or open waiting areas) have their own door, so if this level's door count sits well below its private-room count, look again specifically at any dense row of small adjacent rooms where overlapping swing arcs are the most common reason a real door symbol gets skipped on a first pass -- but still list only a door whose symbol you can actually identify, never one invented just to match the room count. Doors are capped at 160 instances on this image, rooms at 160; windows stay capped at 35; slabs (step 5, above) stays capped at 15. Stop each at its cap in scanning order and move on, do not push past it, and do not return to a finished category later. On a very dense drawing this cap is what keeps the response closing in time at all.
+
+9. sprinklers, last of all, only once doors and rooms above are already closed out: despite the key name, this is NOT a ceiling sprinkler head -- look instead for a Fire Extinguisher Cabinet, a small wall-recessed or wall-mounted rectangular cabinet symbol, often near a corridor, exit, or stairwell, sometimes tagged FEC; add an entry when that cabinet symbol is visible, using the same room-or-door-tag "location" rule plumbing_fixtures uses in step 6, and fill "type" with "Fire Extinguisher Cabinet" whenever the symbol is identifiable as such. Never invent an entry here. It runs last, after every other key, because no prior night on record has ever found a real one on this image type -- putting it last means a tight-budget image spends its remaining time on doors and rooms instead, where real instances are reliably found.
 
 Rules:
 - Never fabricate or duplicate an element to hit a printed count or caption. Only list what you can actually see. (Step 2's wall_types same-category-different-width case is two distinct types you can see, not a duplicate of one, and is not covered by this rule. Step 4's two code-mandated railings_guards entries per confirmed stair, and step 1's second mirrored stair, are structural near-certainties from code, not fabrication, and are also not covered by this rule. Step 3's beam-line split across multiple actually-visible rooms is the same visible-per-room counting slabs already uses, also not covered by this rule.)
@@ -9064,6 +9066,109 @@ DESCRIPTION = (
     "edit being a structural no-op there. A new timeout on either Duplex "
     "image would be the first real evidence this one added sentence "
     "pushed a tight budget over, not a beams-specific signal."
+)
+
+EXPERIMENT_NAME = "exp-sprinklers-deprioritize-to-last-step-free-doors-rooms-time"
+DESCRIPTION = (
+    "Experiment #2 tonight (2026-12-11). Baseline to beat: effective "
+    "F1=0.8566, this file's on-disk state going in (exp-beams-second-"
+    "pass-on-low-count-nondense-level, kept experiment #1 tonight), read "
+    "directly this session from logs/exp-20261211-023958.log: "
+    "Duplex_A_20110907 F1=0.8704 (beams 4/8, wall_types 4/8, windows "
+    "13/24, rooms 19/21, slabs 20/21, doors/railings_guards/stairs_"
+    "elevators all 1.00), NBU_MedicalClinic_Arch F1=0.8429 (sprinklers "
+    "0/10, plumbing_fixtures 2/3, rooms 192/269, wall_types 5/7, doors "
+    "240/254, equipment/railings_guards/slabs/stairs_elevators/windows "
+    "all >=0.97), phantom probes clean both docs.\n\n"
+    "Checked directly this session, not assumed: grepped every "
+    "EXPERIMENT_NAME/DESCRIPTION block in this file's own history above "
+    "for 'sprinkler' -- it shows 0/10 or is entirely absent from the "
+    "schema in every single one of the ~15+ nights that logged a "
+    "sprinklers number, going back to the 2026-09-12 entry at the top of "
+    "this file ('a category with zero real-vision hits ever, across "
+    "every prompt/preprocessing regime tried') through tonight's own "
+    "0/10. NBU_MedicalClinic_Arch.ground-truth.json's sprinklers entries "
+    "(grepped directly this session) use specific room/unit codes as "
+    "'location' (e.g. '1BC2', '1AC1'), not a shared floor-level bucket "
+    "string -- a genuinely harder match than beams/slabs get, consistent "
+    "with it needing a real, specific visual read (an actual FEC cabinet "
+    "symbol) that this renderer has apparently never once provided "
+    "cleanly enough to produce even one match. This edit does not retry "
+    "sprinklers wording (every variant of that has already been tried "
+    "per the history above) and does not remove the key (tried once, "
+    "2026-09-12, and reintroduced later by exp-restore-sprinklers-fire-"
+    "extinguisher-cabinet-lost-category) -- both were already attempted. "
+    "Checked that no other category sits at a comparably severe, "
+    "comparably durable zero: every other scored category on both docs "
+    "tonight is at 0.67 or above.\n\n"
+    "Hypothesis: a step that has never once yielded a real match still "
+    "costs real time and output tokens every single image it runs on "
+    "(the model has to actively scan for an FEC cabinet symbol per step "
+    "6's own instruction, then emit the key or omit it). Moving it to "
+    "run dead last -- after doors and rooms, this image's two highest-"
+    "instance-count, demonstrably time-constrained categories (Clinic "
+    "rooms has stayed in the 165-195/269 band across multiple nights; "
+    "doors swings 128-240/254) -- reallocates that scan time to the "
+    "categories with actual headroom, instead of spending it on a "
+    "category with none. Clinic's wall_types/plumbing_fixtures (steps 2 "
+    "and 6) are left exactly where they are: they are NOT at zero (5/7 "
+    "and 2/3 tonight), so they still have real upside worth protecting "
+    "with their current priority, unlike sprinklers.\n\n"
+    "Change (SYSTEM_PROMPT_OVERRIDE only, four coordinated edits, same "
+    "mechanism, nothing else in the prompt, PARAMS, preprocess(), or "
+    "postprocess() touched, no item schema/shape changed): (1) moved the "
+    "'sprinklers' key to the end of the JSON schema template, after "
+    "'rooms' (previously it sat between plumbing_fixtures and windows); "
+    "(2) removed sprinklers from step 6's opening line and body -- step "
+    "6 now covers only equipment and plumbing_fixtures, with its closing "
+    "sentence changed from 'across these three' to 'across these two'; "
+    "(3) added a new step 9 after step 8 (doors), carrying the exact "
+    "same substantive instruction step 6 used to give sprinklers (same "
+    "FEC-cabinet description, same location rule, same 'never invent' "
+    "constraint) but explicitly gated to run only after doors and rooms "
+    "are closed out; (4) updated the priority-order summary sentence to "
+    "name step 9 and state why it is last. This mirrors the key-order-"
+    "drives-fill-order mechanism exp-schema-key-order-match-priority-"
+    "instructions and exp-retryscope-windows-before-doors-rooms already "
+    "validated on this same prompt, applied here to deprioritize instead "
+    "of prioritize.\n\n"
+    "No-regression argument: sprinklers has produced zero correct "
+    "matches in every log checked this session regardless of its "
+    "position in the prompt (it was positioned early, in step 6, for "
+    "all of those nights) -- so there is no evidence position has ever "
+    "helped it, and moving it later cannot make an already-permanent "
+    "zero worse. The instruction text itself is unchanged, only "
+    "relocated, so this is not a new attempt at solving the category, "
+    "only a reallocation of the time a doomed attempt was already "
+    "costing. Duplex has no sprinklers key in its ground truth at all "
+    "(confirmed by the same absence of a 'sprinklers' entry in Duplex_A_"
+    "20110907.ground-truth.json this session), so this edit is a "
+    "provable no-op on Duplex by construction, the same style of "
+    "argument that justified last slot's beams change. On Clinic, every "
+    "other step's own wording is byte-for-byte unchanged -- only the "
+    "scan-time ordering shifts.\n\n"
+    "Expected magnitude, stated honestly: this cannot raise sprinklers' "
+    "own count (nothing about what counts as a visible FEC cabinet "
+    "changed) and there is no way to measure from outside the model how "
+    "many seconds step 6's sprinklers sentence was actually costing, so "
+    "the size of any time freed for doors/rooms is unknown and could be "
+    "small. If Clinic's rooms/doors recall does not move at all next "
+    "slot, that means step 6's sprinklers sentence was not the binding "
+    "constraint on those categories' time (a clean no-op, not a failure "
+    "of this mechanism) -- sprinklers itself should stay at 0/10 "
+    "regardless, since that was never contingent on this edit either "
+    "way.\n\n"
+    "How to read next slot's log: confirm sprinklers is still 0/10 on "
+    "Clinic (expected, unaffected either way) and still absent/0-"
+    "contribution on Duplex. Check whether Clinic's rooms and doors "
+    "correct-counts rise above tonight's 192/269 and 240/254 -- that "
+    "would be the first real evidence freed time reached them. Confirm "
+    "wall_types (5/7) and plumbing_fixtures (2/3) hold flat on Clinic, "
+    "since step 6's remaining text and step 2 are unchanged. A new "
+    "timeout on either Clinic image, or Duplex's own categories moving "
+    "outside normal night-to-night noise, would point at something "
+    "other than this reorder, since no step's per-instance scanning "
+    "instructions changed, only sprinklers' position."
 )
 
 # Extraction parameters (mirror extract.py options)
