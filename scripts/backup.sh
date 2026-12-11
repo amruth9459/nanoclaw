@@ -3,7 +3,7 @@ set -euo pipefail
 
 # Cloud state backup for NanoClaw
 # Copies runtime data to Cloudflare R2 and pushes git repos.
-# Integration backups run via hooks (e.g. ~/MyApp/integrations/nanoclaw/backup-hook.sh).
+# Integration backups run via hooks (e.g. src/integrations/<name>/backup-hook.sh).
 # Designed to run every 15 min via launchd.
 #
 # SECURITY: Uses "rclone copy" (additive) NOT "rclone sync" (destructive).
@@ -111,12 +111,11 @@ git_backup "$NANOCLAW_DIR" "fork" "NanoClaw" \
     CLAUDE.md package.json package-lock.json \
     .claude/hooks/ .githooks/
 
-# Run integration backup hooks (e.g. ~/MyApp/integrations/nanoclaw/backup-hook.sh)
+# Run integration backup hooks (e.g. src/integrations/<name>/backup-hook.sh).
+# Hooks in other repos (~/*/integrations/nanoclaw/) no longer run: Lexios's ran once
+# per checkout of the repo and repeated its own job, com.lexios.backup. Step 2c sends
+# the two folders only that hook sent.
 for hook in "$NANOCLAW_DIR"/src/integrations/*/backup-hook.sh; do
-    [ -x "$hook" ] && "$hook" || true
-done
-# Also check external integration repos
-for hook in ~/*/integrations/nanoclaw/backup-hook.sh; do
     [ -x "$hook" ] && "$hook" || true
 done
 
@@ -272,6 +271,20 @@ if [ -n "$(ls -A "$LAUNCHD_TMP" 2>/dev/null)" ]; then
         && log "copied LaunchAgents plists"
 fi
 rm -rf "$LAUNCHD_TMP"
+
+# ---------- Step 2c: Lexios folders its own backup leaves out ----------
+# com.lexios.backup sends ~/Lexios/lexios, work and docs, and purges
+# snapshots/<day>/lexios after 30 days, so these go under home/, out of its reach.
+
+if [ -d "$HOME/Lexios/backend/uploads" ]; then
+    r2_delta "$HOME/Lexios/backend/uploads/" "home/Lexios/backend/uploads/" mtime \
+        && log "copied ~/Lexios/backend/uploads/"
+fi
+
+if [ -d "$HOME/Lexios/backend/database" ]; then
+    r2_delta "$HOME/Lexios/backend/database/" "home/Lexios/backend/database/" mtime \
+        && log "copied ~/Lexios/backend/database/"
+fi
 
 # Day manifests and the day's list of sources go up in one copy per day; any
 # that fail stay queued in $BACKUP_STATE_DIR/outbox for the next run.
