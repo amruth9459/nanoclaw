@@ -1642,9 +1642,10 @@ export function startDashboard(queue: GroupQueue, sendFn?: (jid: string, text: s
             return;
           }
 
-          // Security: JID must be a registered group or a notify-only chat
-          const plain = plainNotifyJids().has(jid);
+          // Security: JID must be a registered group or a notify-only chat. A registered group
+          // never gets a plain post: there the prefix is how the bot tells its own echo apart.
           const registeredGroups = getAllRegisteredGroups();
+          const plain = !registeredGroups[jid] && plainNotifyJids().has(jid);
           if (!plain && !registeredGroups[jid]) {
             logger.warn({ jid, remoteAddr: req.socket.remoteAddress }, 'SECURITY: /api/send attempted with unregistered JID');
             res.writeHead(403, { 'Content-Type': 'application/json' });
