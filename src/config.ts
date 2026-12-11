@@ -15,6 +15,13 @@ export const ASSISTANT_NAME =
   process.env.ASSISTANT_NAME || envConfig.ASSISTANT_NAME || 'Andy';
 export const ASSISTANT_HAS_OWN_NUMBER =
   (process.env.ASSISTANT_HAS_OWN_NUMBER || envConfig.ASSISTANT_HAS_OWN_NUMBER) === 'true';
+// Chats that only receive notices (PLAIN_NOTIFY_JIDS, comma-separated JIDs). They are not
+// registered, so no agent runs there; /api/send posts to them from WA2 with no assistant-name
+// prefix. Read on each call, as /api/send reads registered groups, so a change needs no restart.
+export function plainNotifyJids(): Set<string> {
+  const raw = process.env.PLAIN_NOTIFY_JIDS || readEnvFile(['PLAIN_NOTIFY_JIDS']).PLAIN_NOTIFY_JIDS || '';
+  return new Set(raw.split(',').map((jid) => jid.trim()).filter(Boolean));
+}
 export const POLL_INTERVAL = parseInt(
   process.env.NANOCLAW_POLL_INTERVAL || '500',
   10,

@@ -8,7 +8,8 @@ import fs from 'fs';
 import http from 'http';
 import path from 'path';
 
-import { DASH_TOKEN, GROUPS_DIR } from './config.js';
+import { DASH_TOKEN, GROUPS_DIR, plainNotifyJids } from './config.js';
+import type { SendOptions } from './types.js';
 import {
   getAllRegisteredGroups,
   getAllTasks,
@@ -1240,7 +1241,7 @@ const AGENT_GRAPH_HTML = `<!doctype html>
 
 // ── HTTP server ────────────────────────────────────────────────────────────────
 
-export function startDashboard(queue: GroupQueue, sendFn?: (jid: string, text: string) => Promise<void>, resourceOrchestrator?: ResourceOrchestrator, universalRouter?: UniversalRouter): void {
+export function startDashboard(queue: GroupQueue, sendFn?: (jid: string, text: string, opts?: SendOptions) => Promise<void>, resourceOrchestrator?: ResourceOrchestrator, universalRouter?: UniversalRouter): void {
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url || '/', `http://localhost:${PORT}`);
 
@@ -1641,9 +1642,10 @@ export function startDashboard(queue: GroupQueue, sendFn?: (jid: string, text: s
             return;
           }
 
-          // Security: JID must be a registered group
+          // Security: JID must be a registered group or a notify-only chat
+          const plain = plainNotifyJids().has(jid);
           const registeredGroups = getAllRegisteredGroups();
-          if (!registeredGroups[jid]) {
+          if (!plain && !registeredGroups[jid]) {
             logger.warn({ jid, remoteAddr: req.socket.remoteAddress }, 'SECURITY: /api/send attempted with unregistered JID');
             res.writeHead(403, { 'Content-Type': 'application/json' });
             res.end(JSON.stringify({ error: 'jid not registered' }));
@@ -1669,7 +1671,7 @@ export function startDashboard(queue: GroupQueue, sendFn?: (jid: string, text: s
             return;
           }
 
-          await sendFn(jid, message);
+          await sendFn(jid, message, { plain });
           logger.info({ jid, remaining: rateLimitResult.remaining }, '/api/send message sent');
 
           res.writeHead(200, { 'Content-Type': 'application/json' });

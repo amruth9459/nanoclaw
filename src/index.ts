@@ -2034,7 +2034,7 @@ Steps:
   }
 
   // Start subsystems (independently of connection handler)
-  startDashboard(queue, (jid, text) => clawSend(jid, text), orchestrator, router);
+  startDashboard(queue, (jid, text, opts) => (opts?.plain ? notifySend(jid, text) : clawSend(jid, text)), orchestrator, router);
   startThroughputMonitor();
   startSchedulerLoop({
     registeredGroups: () => registeredGroups,
@@ -2090,6 +2090,16 @@ Steps:
     const anyConnected = channels.find((c) => c.isConnected());
     if (!anyConnected) throw new Error(`No connected channel for JID: ${jid}`);
     return anyConnected.sendMessage(jid, text);
+  };
+
+  // Notify-only chats (PLAIN_NOTIFY_JIDS) get posts from WA2 alone, unprefixed. No fallback to
+  // WA1: that is the owner's own number. A post that cannot go out returns the error to the caller.
+  const notifySend = async (jid: string, text: string): Promise<void> => {
+    const clean = formatOutbound(text);
+    if (!clean) throw new Error('nothing left to send after formatOutbound');
+    const wa2 = findWa2();
+    if (!wa2) throw new Error('WA2 is not connected');
+    return wa2.sendMessage(jid, clean, { plain: true });
   };
 
   const clawSendFile = async (jid: string, buffer: Buffer, mimetype: string, filename: string, caption?: string): Promise<void> => {

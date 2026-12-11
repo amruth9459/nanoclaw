@@ -96,10 +96,15 @@ export interface TaskRunLog {
 
 // --- Channel abstraction ---
 
+export interface SendOptions {
+  /** Send the text as written, with no assistant-name prefix, and throw rather than queue when it cannot go out now. */
+  plain?: boolean;
+}
+
 export interface Channel {
   name: string;
   connect(): Promise<void>;
-  sendMessage(jid: string, text: string): Promise<void>;
+  sendMessage(jid: string, text: string, opts?: SendOptions): Promise<void>;
   /** Send a file (PDF, image, etc.) as a WhatsApp document/image message. */
   sendFile?(jid: string, buffer: Buffer, mimetype: string, filename: string, caption?: string): Promise<void>;
   isConnected(): boolean;

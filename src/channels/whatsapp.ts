@@ -22,7 +22,7 @@ import {
 } from '../db.js';
 import { validateFileType } from '../file-validation.js';
 import { logger } from '../logger.js';
-import { Channel, OnInboundMessage, OnChatMetadata, RegisteredGroup } from '../types.js';
+import { Channel, OnInboundMessage, OnChatMetadata, RegisteredGroup, SendOptions } from '../types.js';
 
 const GROUP_SYNC_INTERVAL_MS = 24 * 60 * 60 * 1000; // 24 hours
 
@@ -505,16 +505,18 @@ export class WhatsAppChannel implements Channel {
     });
   }
 
-  async sendMessage(jid: string, text: string): Promise<void> {
+  async sendMessage(jid: string, text: string, opts?: SendOptions): Promise<void> {
     // Prefix bot messages with assistant name so users know who's speaking.
     // On a shared number, prefix is also needed in DMs (including self-chat)
     // to distinguish bot output from user messages.
-    // Skip only when the assistant has its own dedicated phone number.
-    const prefixed = ASSISTANT_HAS_OWN_NUMBER
+    // Skip when the assistant has its own dedicated phone number, and for plain
+    // sends to notify-only chats, where no agent reads the echo.
+    const prefixed = ASSISTANT_HAS_OWN_NUMBER || opts?.plain
       ? text
       : `${ASSISTANT_NAME}: ${text}`;
 
     if (!this.connected) {
+      if (opts?.plain) throw new Error(`${this.name} is not connected`);
       this.outgoingQueue.push({ jid, text: prefixed });
       logger.info({ jid, length: prefixed.length, queueSize: this.outgoingQueue.length }, 'WA disconnected, message queued');
       return;
@@ -526,6 +528,7 @@ export class WhatsAppChannel implements Channel {
       if (sent?.key?.id && sent.message) this.cacheSentMessage(sent.key.id, sent.message);
       logger.info({ jid, length: prefixed.length }, 'Message sent');
     } catch (err) {
+      if (opts?.plain) throw err;
       // If send fails, queue it for retry on reconnect (transient during initial sync)
       this.outgoingQueue.push({ jid, text: prefixed });
       logger.info({ jid, err, queueSize: this.outgoingQueue.length }, 'Failed to send, message queued for retry');
