@@ -738,6 +738,29 @@ describe('WhatsAppChannel', () => {
       // The queue should have the message
     });
 
+    it('sends a plain message without the name prefix', async () => {
+      const channel = new WhatsAppChannel(createTestOpts());
+      await connectChannel(channel);
+
+      await channel.sendMessage('staff@g.us', 'New maintenance request: Leak', { plain: true });
+      expect(fakeSocket.sendMessage).toHaveBeenCalledWith('staff@g.us', { text: 'New maintenance request: Leak' });
+    });
+
+    it('throws a plain message it cannot send now, and never queues it', async () => {
+      const channel = new WhatsAppChannel(createTestOpts());
+
+      await expect(channel.sendMessage('staff@g.us', 'While offline', { plain: true })).rejects.toThrow();
+
+      await connectChannel(channel);
+      fakeSocket.sendMessage.mockRejectedValueOnce(new Error('not-authorized'));
+      await expect(channel.sendMessage('staff@g.us', 'Not in the group', { plain: true })).rejects.toThrow('not-authorized');
+
+      await channel.disconnect();
+      await connectChannel(channel);
+      await new Promise((r) => setTimeout(r, 50));
+      expect(fakeSocket.sendMessage).toHaveBeenCalledTimes(1);
+    });
+
     it('flushes multiple queued messages in order', async () => {
       const opts = createTestOpts();
       const channel = new WhatsAppChannel(opts);
