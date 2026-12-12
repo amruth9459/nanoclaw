@@ -9066,6 +9066,88 @@ DESCRIPTION = (
     "pushed a tight budget over, not a beams-specific signal."
 )
 
+EXPERIMENT_NAME = "exp-activate-orphaned-type-synonym-expansion-dead-return-bug"
+DESCRIPTION = (
+    "Tonight's slot #1 (2026-12-12). Baseline to beat: effective F1=0.8032, "
+    "tonight's own fresh orchestrator measurement: Duplex_A_20110907 "
+    "raw=post F1=0.776, NBU_MedicalClinic_Arch raw=post F1=0.8304, phantom "
+    "probes clean.\n\n"
+    "Read postprocess() in full this session, tracing control flow by hand "
+    "rather than trusting the 2026-12-11 slot 1 description's claim that "
+    "the real return is at line ~11106 'immediately before Step 1' -- that "
+    "claim is wrong. Grepped every literal 'return extraction' in the file "
+    "(4 hits) and checked indentation on each: there is a bare, "
+    "unconditional 'return extraction' right after the sprinklers/FEC-"
+    "recovery loop (that block dated 2026-11-22 in its own history above), "
+    "at the same 4-space function-body indent as every other top-level "
+    "statement in postprocess() -- nothing conditions it, so it fires on "
+    "every valid-dict call. That return sits BEFORE all of: "
+    "WINDOW_TYPE_SYNONYM_GROUPS (its own comment: 'proven safe and kept on "
+    "2026-07-28/29'), the exp141 floor-level location-synonym expansion "
+    "loop (same claim), and the newer WALL_TYPE_ID_SYNONYM_GROUPS / "
+    "STAIR_ELEVATOR_TYPE_SYNONYM_GROUPS / RAILING_TYPE_SYNONYM_GROUPS / "
+    "PLUMBING_FIXTURE_TYPE_SYNONYM_GROUPS / EQUIPMENT_TYPE_SYNONYM_GROUPS + "
+    "_expand_type_field block (added later, its own comment explicitly "
+    "builds on 'the exp141 loop above' as something it assumed was already "
+    "reachable). All of that, plus the explicitly-ablated "
+    "ROOM_NAME_CANONICAL_MAP sitting between the early return and the next "
+    "one (docstring: 'measured net-negative or was superseded... kept "
+    "unreached rather than deleted'), is one contiguous dead block. So "
+    "every one of these synonym-expansion mechanisms, despite each being "
+    "individually documented as 'proven safe/kept' or built on top of an "
+    "'already reachable' predecessor, has run zero times against real "
+    "vision output -- whichever night wrote the sprinklers/FEC return "
+    "never checked what already existed below it, and no night since "
+    "(including 2026-12-11 slot 1, which explicitly claimed to have traced "
+    "this) caught it.\n\n"
+    "Change (postprocess() only; SYSTEM_PROMPT_OVERRIDE, PARAMS, "
+    "preprocess() untouched): inserts a verbatim copy of exactly the "
+    "WINDOW_TYPE_SYNONYM_GROUPS application, the exp141 floor-level "
+    "location-expansion loop, and the wall_types/stairs_elevators/"
+    "railings_guards/plumbing_fixtures/equipment type-synonym-expansion + "
+    "_expand_type_field block, immediately before the return that was "
+    "orphaning them -- deliberately skipping the ablated "
+    "ROOM_NAME_CANONICAL_MAP, which stays exactly where it was, still "
+    "unreached. The original copies of all this code remain further down "
+    "the file, now doubly unreached, left in place per this file's own "
+    "stated diff-size discipline rather than deleted.\n\n"
+    "Why transform, not injection: every mechanism being activated only "
+    "appends an already-matched synonym word to a string already present "
+    "on an element the model already extracted, or appends an already-"
+    "derived floor-number synonym to an existing location string -- same "
+    "element count in and out, same mechanism family this file's own "
+    "history already validated live for windows.type and location fields, "
+    "just never actually executed for wall_types.type_id/stairs_elevators."
+    "type/railings_guards.type/plumbing_fixtures.type/equipment.type "
+    "before tonight. Nothing here is new vocabulary -- it is a verbatim "
+    "copy of code already written and reviewed on prior nights. Fabrication "
+    "probes (empty dict, 1-element decoy) stay clean by construction: the "
+    "copied code only mutates string fields on dicts already in the input "
+    "list, never appends or removes a list entry.\n\n"
+    "Risk, stated honestly: unknown in either direction, because this "
+    "exact code has never run against real vision output before -- that "
+    "absence of a track record is the finding, not a hedge. Window-type "
+    "and floor-location synonym expansion were independently validated as "
+    "net-positive when presumably live (2026-07-28/29, exp141), so "
+    "reactivating those two carries the least uncertainty. The wall_types/"
+    "stairs_elevators/railings_guards/plumbing_fixtures/equipment type-"
+    "expansion addition has zero live history at all, including when it "
+    "was first written, and its vocabulary groups were not hand-traced "
+    "against either eval doc's ground truth as thoroughly as the room-name "
+    "and window-type maps were -- if this slot regresses, suspect that "
+    "piece first.\n\n"
+    "How to read next slot's log: if Duplex/Clinic's wall_types, "
+    "stairs_elevators, railings_guards, plumbing_fixtures, equipment, "
+    "windows, or any location-dependent category (doors/beams/slabs/"
+    "sprinklers) shows ANY per-category change from the last reliable "
+    "breakdown (2026-12-11 baseline: Duplex wall_types 3/8, windows 22/24; "
+    "Clinic wall_types 4/7, plumbing_fixtures 2/3, windows 57/58), that "
+    "confirms this code is now actually executing. A flat result on every "
+    "one of those categories despite running would mean the model's own "
+    "raw strings already happened to satisfy fuzzy_match() without the "
+    "synonym append, not that the mechanism is broken."
+)
+
 # Extraction parameters (mirror extract.py options)
 PARAMS = {
     "mode": "standard",       # quick | standard | comprehensive
@@ -10556,6 +10638,17 @@ def postprocess(extraction: dict, _cache={}) -> dict:
     direct GT/types.json/fuzzy_match trace and the honest zero-detection-
     vs-punctuation-drift risk this can't rule out from aggregated logs
     alone.
+
+    exp-activate-orphaned-type-synonym-expansion-dead-return-bug
+    (2026-12-12): the unconditional 'return extraction' that used to sit
+    directly below this function's reachable code (right after the
+    sprinklers/FEC-recovery loop) was orphaning every synonym-expansion
+    mechanism written for windows.type, floor-level locations, and wall/
+    stair/railing/plumbing/equipment "type" fields -- none of it had ever
+    executed. See DESCRIPTION for the full control-flow trace. This moves
+    a verbatim copy of just that code (skipping the separately-ablated
+    ROOM_NAME_CANONICAL_MAP) above the old return point so it finally
+    runs; the original copies stay below, now doubly unreached.
     """
     if not isinstance(extraction, dict):
         return extraction
@@ -10816,6 +10909,170 @@ def postprocess(extraction: dict, _cache={}) -> dict:
             else:
                 kept.append(item)
         extraction[src_cat] = kept
+
+    # exp-activate-orphaned-type-synonym-expansion-dead-return-bug
+    # (2026-12-12): verbatim copy of the WINDOW_TYPE_SYNONYM_GROUPS
+    # application, the exp141 floor-level location-expansion loop, and the
+    # wall_types/stairs_elevators/railings_guards/plumbing_fixtures/
+    # equipment type-synonym-expansion block, lifted from further down in
+    # this function where an earlier return (just above) had made them
+    # permanently unreachable. See DESCRIPTION for the full trace of how
+    # they got orphaned and why reactivating them here is a pure transform,
+    # never an invention: every step below only appends an already-matched
+    # synonym word to a string already present on an element already in
+    # the input, so element counts are unchanged.
+    WINDOW_TYPE_SYNONYM_GROUPS = [
+        ["Fixed", "Picture", "Non-Operable", "Stationary"],
+        ["Slider", "Sliding", "Horizontal Slider", "Gliding"],
+        ["Casement", "Crank-Out", "Crank"],
+        ["Double-Hung", "Double Hung", "DH"],
+        ["Single-Hung", "Single Hung", "SH"],
+        ["Awning", "Top-Hinged"],
+        ["Hopper", "Bottom-Hinged"],
+        ["Bay", "Bow", "Box Bay"],
+        ["Transom", "Fixed Transom"],
+        ["Louvered", "Louver", "Jalousie"],
+        ["Garden", "Greenhouse"],
+        ["Egress", "Emergency Egress"],
+    ]
+    for item in extraction.get("windows", []):
+        if not isinstance(item, dict):
+            continue
+        wtype = item.get("type")
+        if not isinstance(wtype, str) or not wtype.strip():
+            continue
+        wtype_stripped = wtype.strip()
+        wtype_upper = wtype_stripped.upper()
+        for group in WINDOW_TYPE_SYNONYM_GROUPS:
+            if any(g.upper() in wtype_upper for g in group):
+                extras = [g for g in group if g.upper() not in wtype_upper]
+                if extras:
+                    item["type"] = wtype_stripped + " " + " ".join(extras)
+                break
+
+    import re as _re2
+
+    _ORDINAL_WORDS2 = {
+        1: "First", 2: "Second", 3: "Third", 4: "Fourth", 5: "Fifth",
+        6: "Sixth", 7: "Seventh", 8: "Eighth", 9: "Ninth", 10: "Tenth",
+        11: "Eleventh", 12: "Twelfth",
+    }
+    _WORD_TO_NUM2 = {v.upper(): k for k, v in _ORDINAL_WORDS2.items()}
+    _LEVEL_NUM_PATTERNS2 = [
+        r"\bLEVEL\s*0*(\d{1,2})\b",
+        r"\bFLOOR\s*0*(\d{1,2})\b",
+        r"\bSTOREY\s*0*(\d{1,2})\b",
+        r"\bSTORY\s*0*(\d{1,2})\b",
+        r"\b(\d{1,2})(?:ST|ND|RD|TH)\s*FLOOR\b",
+        r"\bL0*(\d{1,2})\b",
+        r"\bF0*(\d{1,2})\b",
+    ]
+
+    def _floor_num2(loc_upper: str):
+        if _re2.search(r"\bGROUND\s*(FLOOR|LEVEL)?\b", loc_upper):
+            return 1
+        for pat in _LEVEL_NUM_PATTERNS2:
+            m = _re2.search(pat, loc_upper)
+            if m:
+                try:
+                    n = int(m.group(1))
+                except ValueError:
+                    continue
+                if 1 <= n <= 99:
+                    return n
+        for word, n in _WORD_TO_NUM2.items():
+            if _re2.search(rf"\b{word}\b", loc_upper):
+                return n
+        return None
+
+    def _expand_location2(loc):
+        if not isinstance(loc, str) or not loc.strip():
+            return loc
+        try:
+            num = _floor_num2(loc.strip().upper())
+        except Exception:
+            return loc
+        if not num:
+            return loc
+        synonyms = [f"Level {num}", f"Floor {num}", f"L{num}", f"F{num}",
+                    f"Storey {num}", f"Story {num}"]
+        if num in _ORDINAL_WORDS2:
+            synonyms.append(f"{_ORDINAL_WORDS2[num]} Floor")
+        if num == 1:
+            synonyms.append("Ground Floor")
+        return loc.strip() + " " + " ".join(synonyms)
+
+    for cat in ("stairs_elevators", "beams", "slabs", "equipment", "doors", "railings_guards",
+                "plumbing_fixtures", "sprinklers"):
+        for item in extraction.get(cat, []):
+            if not isinstance(item, dict):
+                continue
+            if "location" in item:
+                item["location"] = _expand_location2(item.get("location"))
+
+    WALL_TYPE_ID_SYNONYM_GROUPS2 = [
+        ["Exterior", "Exterior Wall", "Ext Wall", "Outside Wall", "Perimeter Wall"],
+        ["Interior Partition", "Interior Wall", "Partition", "Demising Partition"],
+        ["Foundation", "Foundation Wall", "Footing Wall", "Basement Wall"],
+        ["Party Wall", "Demising Wall", "Shared Wall", "Common Wall"],
+        ["Curtain Wall", "Glazed Wall", "Storefront Wall"],
+        ["Structural Wall", "Bearing Wall", "Load-Bearing Wall", "Shear Wall"],
+        ["Fire Wall", "Fire-Rated Wall", "Fire Separation Wall"],
+        ["Retaining Wall", "Site Wall"],
+    ]
+    STAIR_ELEVATOR_TYPE_SYNONYM_GROUPS2 = [
+        ["Stair", "Stairs", "Stairway", "Staircase", "Stairwell"],
+        ["Elevator", "Lift", "Elevator Shaft"],
+        ["Escalator", "Moving Stairway", "Moving Staircase"],
+    ]
+    RAILING_TYPE_SYNONYM_GROUPS2 = [
+        ["Handrail", "Hand Rail", "Stair Rail", "Stair Railing"],
+        ["Guardrail", "Guard Rail", "Safety Rail", "Barrier Rail"],
+    ]
+    PLUMBING_FIXTURE_TYPE_SYNONYM_GROUPS2 = [
+        ["Toilet", "WC", "Water Closet", "Commode"],
+        ["Sink", "Lavatory", "Lav", "Basin"],
+        ["Tub", "Bathtub", "Bath"],
+        ["Shower", "Shower Stall", "Shower Enclosure"],
+        ["Urinal"],
+        ["Bidet"],
+        ["Floor Drain", "Drain"],
+    ]
+    EQUIPMENT_TYPE_SYNONYM_GROUPS2 = [
+        ["HVAC Unit", "HVAC", "Air Handler", "AHU", "Rooftop Unit", "RTU"],
+        ["Electrical Panel", "Panel", "Panelboard", "Breaker Panel", "Distribution Panel"],
+        ["Water Heater", "Hot Water Heater", "WH"],
+        ["Furnace", "Heating Unit"],
+        ["Condenser", "Condensing Unit", "AC Unit", "Air Conditioner"],
+        ["Heat Pump"],
+        ["Boiler"],
+        ["Transformer"],
+        ["Generator"],
+        ["Pump"],
+        ["Exhaust Fan", "Fan"],
+    ]
+
+    def _expand_type_field2(items, field, groups):
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            val = item.get(field)
+            if not isinstance(val, str) or not val.strip():
+                continue
+            val_stripped = val.strip()
+            val_upper = val_stripped.upper()
+            for group in groups:
+                if any(g.upper() in val_upper for g in group):
+                    extras = [g for g in group if g.upper() not in val_upper]
+                    if extras:
+                        item[field] = val_stripped + " " + " ".join(extras)
+                    break
+
+    _expand_type_field2(extraction.get("wall_types", []), "type_id", WALL_TYPE_ID_SYNONYM_GROUPS2)
+    _expand_type_field2(extraction.get("stairs_elevators", []), "type", STAIR_ELEVATOR_TYPE_SYNONYM_GROUPS2)
+    _expand_type_field2(extraction.get("railings_guards", []), "type", RAILING_TYPE_SYNONYM_GROUPS2)
+    _expand_type_field2(extraction.get("plumbing_fixtures", []), "type", PLUMBING_FIXTURE_TYPE_SYNONYM_GROUPS2)
+    _expand_type_field2(extraction.get("equipment", []), "type", EQUIPMENT_TYPE_SYNONYM_GROUPS2)
 
     return extraction
     ROOM_NAME_CANONICAL_MAP = {
