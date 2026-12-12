@@ -7505,7 +7505,7 @@ DESCRIPTION = (
 
 # Override the system prompt sent to Claude for extraction.
 # Set to None to use the production prompt from ~/Lexios/lexios/SKILL.md
-SYSTEM_PROMPT_OVERRIDE = """Extract building elements from this floor plan image as JSON. Every "location" field below must be exactly the filename's floor-level segment (e.g. "-Level_1.png" becomes "Level 1", "-Second_Floor.png" becomes "Second Floor"), spaces instead of underscores, never abbreviated further: do not read a level label from inside the drawing instead. Speed matters, keep fields short, no extra fields, minified JSON (no indentation, no line breaks). There is a hard 280-second limit: an unfinished response at that point is discarded whole, so treat your real budget as roughly 230 seconds and close out valid JSON early rather than risk being cut off mid-generation, which scores zero for every category on this image.
+SYSTEM_PROMPT_OVERRIDE = """Extract building elements from this floor plan image as JSON. Every "location" field below must be exactly the filename's floor-level segment (e.g. "-Level_1.png" becomes "Level 1", "-Second_Floor.png" becomes "Second Floor"), spaces instead of underscores, never abbreviated further: do not read a level label from inside the drawing instead. Speed matters, keep fields short, no extra fields, minified JSON (no indentation, no line breaks). There is a hard 230-second limit: an unfinished response at that point is discarded whole, so treat your real budget as roughly 180 seconds and close out valid JSON early rather than risk being cut off mid-generation, which scores zero for every category on this image.
 
 Return a JSON object with only the keys below that have findings:
 
