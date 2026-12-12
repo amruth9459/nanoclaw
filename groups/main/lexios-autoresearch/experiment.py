@@ -7505,7 +7505,7 @@ DESCRIPTION = (
 
 # Override the system prompt sent to Claude for extraction.
 # Set to None to use the production prompt from ~/Lexios/lexios/SKILL.md
-SYSTEM_PROMPT_OVERRIDE = """Extract building elements from this floor plan image as JSON. Every "location" field below must be exactly the filename's floor-level segment (e.g. "-Level_1.png" becomes "Level 1", "-Second_Floor.png" becomes "Second Floor"), spaces instead of underscores, never abbreviated further: do not read a level label from inside the drawing instead. Speed matters, keep fields short, no extra fields, minified JSON (no indentation, no line breaks). There is a hard 230-second limit: an unfinished response at that point is discarded whole, so treat your real budget as roughly 180 seconds and close out valid JSON early rather than risk being cut off mid-generation, which scores zero for every category on this image.
+SYSTEM_PROMPT_OVERRIDE = """Extract building elements from this floor plan image as JSON. Every "location" field below must be exactly the filename's floor-level segment (e.g. "-Level_1.png" becomes "Level 1", "-Second_Floor.png" becomes "Second Floor"), spaces instead of underscores, never abbreviated further: do not read a level label from inside the drawing instead. Speed matters, keep fields short, no extra fields, minified JSON (no indentation, no line breaks). There is a hard 280-second limit: an unfinished response at that point is discarded whole, so treat your real budget as roughly 230 seconds and close out valid JSON early rather than risk being cut off mid-generation, which scores zero for every category on this image.
 
 Return a JSON object with only the keys below that have findings:
 
@@ -7541,7 +7541,7 @@ If, while working through steps 1-2, this sheet already shows the institutional-
 
 7. windows: read the exact tag next to each window symbol -- on this kind of plan it is often a bare 1-3 digit number (e.g. "9", "23"), not an alphanumeric code like a door tag, so do not skip a window or omit its tag just because it is a lone number, and do not confuse it with a nearby dimension string; never invent one. Count small or high windows (bathroom, utility, stairwell) too, not just the prominent ones. Many plans repeat the exact same window type across several rooms (same size window in multiple bedrooms, for example) -- list one entry per physical window symbol you can actually see, not one entry per distinct type or size, and keep scanning for every other window that shares a type you have already logged once. Window tags on this kind of drawing usually run in one ascending, mostly-consecutive numeric sequence as you move around the building -- after your first pass, check your own found tags for a gap in that sequence (for example, you have 13 and 15 but not 14) and look again at that specific spot for a real window symbol you may have skipped inside a dense cluster of similar-looking windows; never invent a tag to fill a gap, only look harder for a real one. That gap-check only catches a single isolated miss bracketed by tags you already found on both sides -- it cannot catch several consecutive windows in the same cluster all skipped together, since there is then no bracketing tag to reveal a hole. For that case, sweep each level's exterior wall line once, room by room in one consistent direction, and count every window symbol along it as you go, the same spatial-sweep discipline used below for rooms and doors, rather than relying on tag continuity alone to judge a cluster complete.
 
-rooms: one entry per physical room actually labeled, not per unique name. Repeated names (two "Living Room"s in mirrored units, several "Exam Room"s down a corridor) are separate rooms, each its own entry. This also covers the same generic label recurring at points spread far apart across one level, not only when two copies sit close together -- a label like ROOF on a building with several separate roof sections, or a corridor name repeated down a different, distant wing, is still one new room entry each time you see that exact text printed again at a different, physically distinct spot on the sheet, the same as a repeat found a few words below inside one tight cluster; do not collapse widely separated repeats of a generic label down to a single entry just because they share a name. A tight cluster of several small rooms that all share the identical name sometimes prints that one name two or three times in close succession, each copy overlapping or clipped by the next, instead of once cleanly per room -- when you can actually make out more than one distinguishable copy of that same name stacked together in one spot (not merely one bolder or smudged instance), list one room entry per copy you can tell apart, including a copy that is only partly legible, rather than collapsing the cluster down to its single clearest copy; do not add an extra copy just because an area looks crowded if you cannot actually see a second copy of the text there. Some rooms are instead labeled with an explicit numbered sequence rather than a repeated identical name (for example "GEN. DENT. DTR #4", "#5", "#7", or "OH DTR #1", "#2"), especially in a dense row of small similarly-sized rooms where neighboring numbered labels commonly overlap or clip each other -- after your first pass, check your own found numbers in such a sequence for a gap (for example you have #5 and #7 but not #6) and look again at that specific spot for a room label that may have been clipped or skipped by an overlapping neighbor; never invent a number to fill a gap, only look harder for a real one. Transcribe a partly covered label with the legible part. On a duplex or any plan with two or more mirrored/repeated units, if one unit's copy of a room label is fully legible while its mirrored counterpart's own copy instead runs into or overlaps a neighboring door or window tag so only a fragment of it survives (for example "Utili" bleeding into an adjacent door tag), transcribe that fragment as the same full name its legible mirrored counterpart already gave you rather than the bare fragment or a skip -- the two units share the same room program by construction, the same mirrored-unit certainty step 1 already relies on for a second stair, applied here only to completing a fragment you can actually see some of, never to adding a room with no visible trace of it at all. Many of these labels are themselves clipped abbreviations ending in a period rather than full English words (for example "CMDR.", "SGT.", "MGR.", "ADMIN.", "ELEC.", "CONF.", "SUPV.", "JAN.") -- copy that exact clipped form and its period rather than silently expanding it into the full word it stands for, since writing "Commander" for a label printed "CMDR." is not what transcribing verbatim means here. Some of these clipped labels are instead bare acronyms with no trailing period at all, printed as a short string of capital letters that IS the complete label rather than a shortening of a longer word printed elsewhere (for example "TRMT", "APPMTS", "DTR", "PES", "DIPC", "BMET", "NCOIC", "ADP", "RMO", "BEE", "OH", "WTS", "MSRS", "MDIS") -- copy that acronym exactly as printed and do not expand it into the full term it stands for, the same verbatim principle as the period-terminated case just above, applied here to a label that was never shortened with a period in the first place. When two neighboring room labels sit close enough to print as one running stretch of text with no gap between them (for example one room's label ending exactly where the next room's own tag or name begins, so it reads as a single garbled word), treat it as the two separate labels it actually is and list each as its own room entry, rather than one combined name or dropping the second one. If a label has more than one word or a slash-separated second use, transcribe the whole thing exactly as printed, in order -- do not shorten it down to just its most prominent word, since the qualifier can be what makes it a different room from a plainer same-word room elsewhere on the same sheet (a "WAITING / ACTIVITY AREA" is not the same room as a plain "WAITING"). On a floor with multiple corridors or wings, sweep them in one consistent spatial order -- for example left to right along the nearest corridor, then the next corridor or wing -- instead of covering the first area you notice thoroughly and the rest more lightly; do this as a single ordered pass, not a second scan, and reuse that same spatial order for doors next. While working this pass, also notice how many separate door-swing symbols open into the row you are currently scanning -- doors are covered next in step 8, but their symbols are already visible on the sheet right now, and most private enclosed rooms (the same category step 8's own cross-check below uses: cubicles, offices, exam/treatment rooms, toilets, storage closets, not open corridors or waiting areas) have exactly one door into them; if you can count visibly more door-swing symbols opening into this row than distinct room labels you have transcribed for it, that gap is the same overlap-or-clip failure mode already covered above for a repeated name or numbered sequence, not evidence a room simply lacks a door -- look again at that specific row for the label before moving past it, but still list only a room whose label you can actually read, never one invented just to match a door count.
+rooms: one entry per physical room actually labeled, not per unique name. Repeated names (two "Living Room"s in mirrored units, several "Exam Room"s down a corridor) are separate rooms, each its own entry. This also covers the same generic label recurring at points spread far apart across one level, not only when two copies sit close together -- a label like ROOF on a building with several separate roof sections, or a corridor name repeated down a different, distant wing, is still one new room entry each time you see that exact text printed again at a different, physically distinct spot on the sheet, the same as a repeat found a few words below inside one tight cluster; do not collapse widely separated repeats of a generic label down to a single entry just because they share a name. A tight cluster of several small rooms that all share the identical name sometimes prints that one name two or three times in close succession, each copy overlapping or clipped by the next, instead of once cleanly per room -- when you can actually make out more than one distinguishable copy of that same name stacked together in one spot (not merely one bolder or smudged instance), list one room entry per copy you can tell apart, including a copy that is only partly legible, rather than collapsing the cluster down to its single clearest copy; do not add an extra copy just because an area looks crowded if you cannot actually see a second copy of the text there. Some rooms are instead labeled with an explicit numbered sequence rather than a repeated identical name (for example "GEN. DENT. DTR #4", "#5", "#7", or "OH DTR #1", "#2"), especially in a dense row of small similarly-sized rooms where neighboring numbered labels commonly overlap or clip each other -- after your first pass, check your own found numbers in such a sequence for a gap (for example you have #5 and #7 but not #6) and look again at that specific spot for a room label that may have been clipped or skipped by an overlapping neighbor; never invent a number to fill a gap, only look harder for a real one. Transcribe a partly covered label with the legible part. On a duplex or any plan with two or more mirrored/repeated units, if one unit's copy of a room label is fully legible while its mirrored counterpart's own copy instead runs into or overlaps a neighboring door or window tag so only a fragment of it survives (for example "Utili" bleeding into an adjacent door tag), transcribe that fragment as the same full name its legible mirrored counterpart already gave you rather than the bare fragment or a skip -- the two units share the same room program by construction, the same mirrored-unit certainty step 1 already relies on for a second stair, applied here only to completing a fragment you can actually see some of, never to adding a room with no visible trace of it at all. Many of these labels are themselves clipped abbreviations ending in a period rather than full English words (for example "CMDR.", "SGT.", "MGR.", "ADMIN.", "ELEC.", "CONF.", "SUPV.", "JAN.") -- copy that exact clipped form and its period rather than silently expanding it into the full word it stands for, since writing "Commander" for a label printed "CMDR." is not what transcribing verbatim means here. Some of these clipped labels are instead bare acronyms with no trailing period at all, printed as a short string of capital letters that IS the complete label rather than a shortening of a longer word printed elsewhere (for example "TRMT", "APPMTS", "DTR", "PES", "DIPC", "BMET", "NCOIC", "ADP", "RMO", "BEE", "OH", "WTS", "MSRS", "MDIS") -- copy that acronym exactly as printed and do not expand it into the full term it stands for, the same verbatim principle as the period-terminated case just above, applied here to a label that was never shortened with a period in the first place. When two neighboring room labels sit close enough to print as one running stretch of text with no gap between them (for example one room's label ending exactly where the next room's own tag or name begins, so it reads as a single garbled word), treat it as the two separate labels it actually is and list each as its own room entry, rather than one combined name or dropping the second one. If a label has more than one word or a slash-separated second use, transcribe the whole thing exactly as printed, in order -- do not shorten it down to just its most prominent word, since the qualifier can be what makes it a different room from a plainer same-word room elsewhere on the same sheet (a "WAITING / ACTIVITY AREA" is not the same room as a plain "WAITING"). On a floor with multiple corridors or wings, sweep them in one consistent spatial order -- for example left to right along the nearest corridor, then the next corridor or wing -- instead of covering the first area you notice thoroughly and the rest more lightly; do this as a single ordered pass, not a second scan, and reuse that same spatial order for doors next.
 
 8. doors: each only needs the shared "location" value from above, so list every door symbol as its own entry (one per door, not deduped), including closet, bathroom, pantry, and utility doors, which are the ones a fast pass skips first, sweeping in the same spatial order rooms above just used. Before closing out this level's doors, do one quick cross-check against your own step 7 room count: most private enclosed rooms (cubicles, offices, exam/treatment rooms, toilets, storage closets -- not open corridors or open waiting areas) have their own door, so if this level's door count sits well below its private-room count, look again specifically at any dense row of small adjacent rooms where overlapping swing arcs are the most common reason a real door symbol gets skipped on a first pass -- but still list only a door whose symbol you can actually identify, never one invented just to match the room count. Doors are capped at 160 instances on this image, rooms at 160; windows stay capped at 35; slabs (step 5, above) stays capped at 15. Stop each at its cap in scanning order and move on, do not push past it, and do not return to a finished category later. On a very dense drawing this cap is what keeps the response closing in time at all.
 
@@ -9170,92 +9170,6 @@ DESCRIPTION = (
     "confirm every other category on both docs holds flat against "
     "tonight's cited baseline numbers, consistent with this edit's "
     "scope being limited to RETRY_SCOPE_SHRINK alone."
-)
-
-EXPERIMENT_NAME = "exp-rooms-doorswing-reverse-crosscheck-dense-rows"
-DESCRIPTION = (
-    "Experiment #3 tonight (2026-12-12). Baseline to beat: effective "
-    "F1=0.8357, confirmed in results.tsv and program.md's own 'Tonight's "
-    "measured baseline' block (its top-line number only -- that block's "
-    "per-doc breakdown, Duplex 0.776/Clinic 0.8304, is stale: it matches "
-    "the baseline going INTO experiment #2, not the actual post-edit "
-    "measurement that produced 0.8357). Read logs/exp-20261212-023701.log "
-    "directly this session instead, the real log behind tonight's 0.8357: "
-    "Duplex_A_20110907 raw=post F1=0.887 (doors 14/14, railings_guards "
-    "4/4, stairs_elevators 2/2, slabs 20/21, rooms 19/21, wall_types 5/8, "
-    "beams 4/8, windows 14/24), NBU_MedicalClinic_Arch raw=post F1=0.784 "
-    "(windows 57/58, equipment 2/2, railings_guards 9/9, slabs 3/3, "
-    "stairs_elevators 3/3, doors 216/254, rooms 191/269, wall_types 3/7, "
-    "plumbing_fixtures 1/3, sprinklers 0/10), phantom probes clean both "
-    "docs. That same log's own hypothesis (porting the main schema's "
-    "spatial-sweep + doors-vs-rooms cross-check onto the attempt-2 retry "
-    "prompt) is confirmed to have fired and worked exactly as predicted: "
-    "Clinic doors rose 192->216 and rooms rose 183->191 against the "
-    "pre-edit baseline quoted in that experiment's own DESCRIPTION.\n\n"
-    "Per-category gap read directly from that same log: Clinic doors "
-    "recall is now 216/254=85%, 14 points above Clinic rooms recall "
-    "191/269=71%, in a doc where doors and rooms are otherwise structurally "
-    "linked (most private enclosed rooms have exactly one door). The "
-    "existing step-8 doors paragraph already cross-checks doors against "
-    "the rooms count (exp-doors-roomcount-crosscheck-dense-cubicle-rows, "
-    "2026-11-26, kept) -- 'if this level's door count sits well below its "
-    "private-room count, look again ... for an overlapping-swing-arc door' "
-    "-- but only in that one direction. Grepped this file's full history "
-    "for 'reverse cross', 'door-swing', and 'swing symbol' before writing "
-    "this hypothesis (not assumed): no match -- the reverse direction, "
-    "using a dense row's visible door-swing symbols to flag an undercounted "
-    "room label while still scanning that row, has never been tried.\n\n"
-    "Change (SYSTEM_PROMPT_OVERRIDE only, one sentence appended to the end "
-    "of the unnumbered 'rooms:' paragraph, immediately before step 8 "
-    "begins; step 8's own wording, cap, key order, and every other "
-    "paragraph are byte-for-byte unchanged): while sweeping a row for room "
-    "labels, also notice how many door-swing symbols open into that same "
-    "row -- already visible on the sheet regardless of whether step 8 has "
-    "been reached yet -- and if that count visibly exceeds the distinct "
-    "room labels transcribed for the row so far, treat that gap as the "
-    "same overlap-or-clip failure mode the paragraph already documents for "
-    "a repeated name or numbered sequence, not evidence a room lacks a "
-    "door; look again at that row for the label before moving past it, "
-    "still listing only a room whose label is actually legible, never one "
-    "invented to match a door count. This fires while the row is still "
-    "being scanned, before rooms is closed out for it, so it does not "
-    "conflict with the opening priority-order rule ('stop enumerating a "
-    "category once handled, never revisit it') -- no category is reopened, "
-    "only widened before being closed.\n\n"
-    "No-regression argument: Duplex has only 10-11 rooms per level with no "
-    "dense-row pattern (its doors already sit at 14/14, rooms at 19/21, "
-    "both near-saturated on a small residential plan per the 2026-11-26 "
-    "entry's own direct count check of this same doc) -- the condition "
-    "this sentence looks for, a row where visible door-swings outrun "
-    "transcribed room labels, has nothing to find there, a provable no-op "
-    "by the same small-level argument the original (forward) cross-check "
-    "used for Duplex. For Clinic, gt_is_minimum=True (confirmed directly "
-    "against eval.py by many prior entries in this file) means an extra "
-    "correctly-located room this surfaces is free in precision terms -- "
-    "the only measurable effect is recall moving up or holding flat, never "
-    "down. No cap, schema key, item shape, PARAMS, preprocess(), or "
-    "postprocess() touched.\n\n"
-    "Expected magnitude, stated honestly: conditional on the model "
-    "actually perceiving a door-swing symbol with no matching room label "
-    "already recorded in that row, the same vision-legibility uncertainty "
-    "every visual-cue slot in this file carries, not guaranteed. Recovering "
-    "even a handful of Clinic's 78 missing rooms moves that category's F1 "
-    "up from today's 0.830 toward 1.0, which given equal per-category "
-    "weighting is comparable in scale to this exact log's own doors "
-    "recovery (192->216) on the mechanism this mirrors. If the model's "
-    "room count already matched its visible door-swing count going in, "
-    "this is a clean no-op, not a source of new risk.\n\n"
-    "How to read next slot's log: check Clinic rooms' correct-count "
-    "against today's 191/269 specifically, and confirm doors/wall_types/"
-    "windows/sprinklers/plumbing_fixtures on both docs hold flat against "
-    "the baseline cited above (no incidental drift from an unrelated "
-    "step). A flat rooms count most likely means the cross-check never "
-    "actually found a missed label to add, not that the instruction is "
-    "wrong -- in that case the next slot should check whether First_Floor/"
-    "Second_Floor's own elapsed time rose materially, since this is pure "
-    "guidance text appended to an already-long paragraph and could in "
-    "principle add enough reading/reasoning overhead to matter on a "
-    "borderline-timing image, even though it adds no new cap or schema key."
 )
 
 # Extraction parameters (mirror extract.py options)
