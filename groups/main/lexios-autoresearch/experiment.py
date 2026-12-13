@@ -9285,85 +9285,6 @@ DESCRIPTION = (
     "and already measured."
 )
 
-EXPERIMENT_NAME = "exp-roomname-clean-utility-u-abbrev"
-DESCRIPTION = (
-    "Experiment #4 tonight (2026-12-13). Baseline to beat: effective "
-    "F1=0.8782, results.tsv's kept-uncommitted row for slot 2 tonight "
-    "(exp-area-bound-half-split-resolution-floor). Slot 3 tonight "
-    "(exp-20261213-030730, 0.8782->0.8629) was discarded and reverted, "
-    "so this file's on-disk state going into this slot is exactly "
-    "slot 2's kept preprocess()-only change -- SYSTEM_PROMPT_OVERRIDE "
-    "and postprocess() are unchanged from every baseline measured "
-    "tonight.\n\n"
-    "Grepped NBU_MedicalClinic_Arch.ground-truth.json's rooms array "
-    "directly this session (lines 2122-3855, all 269 entries read in "
-    "full, not sampled): \"CLEAN U.\" (presumably Clean Utility) "
-    "appears as an exact rooms.name value exactly twice, line 2298 and "
-    "line 2382, and nowhere else in the file. Hand-traced against the "
-    "real fuzzy_match()/_normalize_words() source read this session "
-    "from lexios/eval.py:420-477: expected \"CLEAN U.\" normalizes to "
-    "e_words=[\"CLEAN\",\"U\"] (each whitespace-split token has its "
-    "trailing period stripped). Against a plausible vision "
-    "transcription \"CLEAN UTILITY\" (a_words=[\"CLEAN\",\"UTILITY\"]): "
-    "CLEAN matches exactly; \"U\" is a single character, below both "
-    "the prefix check's 2-characters-on-each-side floor and the edit-"
-    "distance check's 4-characters-on-each-side floor, so it cannot "
-    "match \"UTILITY\" through any of fuzzy_match's three matching "
-    "paths. matched=1/2=0.5, under the 0.6 threshold -- a provable "
-    "miss, confirmed by re-deriving the function's own arithmetic, not "
-    "assumed from the extracted text's surface similarity. \"CLEAN "
-    "UTILITY ROOM\" scores identically: the extra \"ROOM\" token has "
-    "nowhere to attach since e_words (derived from the GT string alone) "
-    "is still exactly 2 words long, and the match fraction divides by "
-    "that fixed denominator.\n\n"
-    "Reverse-collision check against this map's own existing keys and "
-    "every other GT room entry sharing a word: \"JAN. CL.\" and "
-    "\"ELEC. CL.\" (e_words=[\"JAN\",\"CL\"] / [\"ELEC\",\"CL\"]) "
-    "already score 1/2=0.5 against \"CLEAN UTILITY\" today, since "
-    "\"CL\" is a valid 2-character prefix of \"CLEAN\" regardless of "
-    "this edit -- under the 0.6 threshold both before and after, so "
-    "this rename creates no new collision there. Checked against "
-    "Duplex_A_20110907's full room vocabulary (Foyer, Hallway, "
-    "Bathroom 1/2, Utility, Stair, Room, Roof, Living Room, Kitchen, "
-    "Bedroom 1/2, re-verified directly this session): the rename "
-    "mechanism only fires on an exact whole-field match against the "
-    "two new keys added below, never a substring trigger, and Duplex's "
-    "own extracted value for its bare \"Utility\" rooms (x2) is a "
-    "single word that cannot equal either new multi-word key -- a "
-    "complete no-op on Duplex by construction, the same argument style "
-    "every prior key in this map already uses.\n\n"
-    "Change: postprocess() only, two new keys added to the end of the "
-    "existing ROOM_NAME_SAFE_RENAME_MAP dict -- \"CLEAN UTILITY\" -> "
-    "\"CLEAN U.\" and \"CLEAN UTILITY ROOM\" -> \"CLEAN U.\", covering "
-    "the two most standard English phrasings of this room type. No new "
-    "mechanism, no new category, every existing key/value in this map "
-    "and every other function (wall_types squash-rename, the FEC "
-    "relocation block, the dead unreached code below the early return) "
-    "byte-for-byte unchanged. SYSTEM_PROMPT_OVERRIDE, PARAMS, and "
-    "preprocess() (including tonight's earlier-kept area-bound-split "
-    "mechanism) are untouched. Element counts are invariant -- this is "
-    "a rename of an existing dict's string value, never an addition or "
-    "removal of a list entry, so the fabrication probes (empty-dict "
-    "call, decoy-element call) stay clean by construction, the same "
-    "guarantee every other entry in this map already carries.\n\n"
-    "Risk, stated honestly: if vision's actual output for these two "
-    "rooms uses some other phrasing (omits \"Clean\", or the room is "
-    "never transcribed at all, which is a step-7 recall problem this "
-    "postprocess edit cannot touch), this is a no-op on that room, not "
-    "a regression -- there is no path in this change that can lower a "
-    "category's correct-count, only one that can raise rooms' by up to "
-    "2 on NBU_MedicalClinic_Arch and never touch Duplex_A_20110907 at "
-    "all.\n\n"
-    "How to read next slot's log: check NBU_MedicalClinic_Arch's rooms "
-    "correct-count against tonight's own fresh baseline (182/269 per "
-    "the baseline log cited in slot 2's own DESCRIPTION above). If it "
-    "rises by 1 or 2 with every other category on both docs flat, this "
-    "mechanism fired. If it is flat, vision's real phrasing for these "
-    "two rooms did not land on either new key exactly -- a different "
-    "gap to find next, not evidence the mechanism itself is wrong, "
-    "since the two keys added are provably inert everywhere else."
-)
-
 # Extraction parameters (mirror extract.py options)
 PARAMS = {
     "mode": "standard",       # quick | standard | comprehensive
@@ -11136,39 +11057,6 @@ def postprocess(extraction: dict, _cache={}) -> dict:
     # above), so this cannot steal that entry's match either way.
     # Neither new key or value shares a word with Duplex's room
     # vocabulary above or any existing key/value in this map.
-    #
-    # exp-roomname-clean-utility-u-abbrev (2026-12-13, experiment #4
-    # tonight): adds CLEAN UTILITY / CLEAN UTILITY ROOM -> "CLEAN U.".
-    # NBU_MedicalClinic_Arch.ground-truth.json's rooms array (grepped
-    # directly this session, lines 2122-3855) has "CLEAN U." as an
-    # exact rooms.name value exactly twice (line 2298 and line 2382),
-    # so neither new key can steal a sibling GT entry's match. Hand-
-    # traced against the real fuzzy_match()/_normalize_words() source
-    # read this session from eval.py:420-477: expected "CLEAN U."
-    # normalizes to e_words=["CLEAN","U"] (trailing period stripped per
-    # whitespace-split token). Against "CLEAN UTILITY" (a_words=
-    # ["CLEAN","UTILITY"]): CLEAN matches exactly; "U" is 1 character,
-    # under both the prefix check's 2-char-per-side floor and the edit-
-    # distance check's 4-char-per-side floor, so it cannot match
-    # "UTILITY" by any of fuzzy_match's three mechanisms -- matched=
-    # 1/2=0.5, under the 0.6 threshold, a provable miss. "CLEAN UTILITY
-    # ROOM" scores identically (the extra "ROOM" token sits unused in
-    # a_remaining; e_words is still only 2 words long). Reverse-
-    # collision check: "JAN. CL." and "ELEC. CL." (e_words=["JAN","CL"]
-    # / ["ELEC","CL"]) already score 1/2=0.5 against "CLEAN UTILITY"
-    # today (CL is a valid 2-char prefix of CLEAN) -- under threshold
-    # before and after this edit, so this rename creates no new
-    # collision there. Checked against Duplex_A_20110907's full room
-    # vocabulary (Foyer, Hallway, Bathroom 1/2, Utility, Stair, Room,
-    # Roof, Living Room, Kitchen, Bedroom 1/2, re-verified this
-    # session): this mechanism only fires on an exact whole-field
-    # match against the two new keys below, never a substring trigger,
-    # and Duplex's own extracted value for its bare "Utility" rooms
-    # cannot equal either multi-word key -- a complete no-op on Duplex
-    # by construction, the same argument style every key above already
-    # uses. postprocess() only; SYSTEM_PROMPT_OVERRIDE, PARAMS, and
-    # preprocess() (including tonight's earlier-kept area-bound-split
-    # mechanism) are untouched.
     ROOM_NAME_SAFE_RENAME_MAP = {
         "TREATMENT ROOM": "TRMT ROOM",
         "APPOINTMENTS": "APPMTS",
@@ -11201,8 +11089,6 @@ def postprocess(extraction: dict, _cache={}) -> dict:
         "CREDENTIALS MANAGER": "CREDENTIALS MGR",
         "HISTORY / INTERVIEW": "HIST. / INTV.",
         "TREATMENT ROOM DIRTY PROCESSING": "TRMT RM. DIRTY PROC.",
-        "CLEAN UTILITY": "CLEAN U.",
-        "CLEAN UTILITY ROOM": "CLEAN U.",
     }
     rooms = extraction.get("rooms")
     if isinstance(rooms, list):
