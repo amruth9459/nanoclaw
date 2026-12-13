@@ -9066,146 +9066,223 @@ DESCRIPTION = (
     "pushed a tight budget over, not a beams-specific signal."
 )
 
-EXPERIMENT_NAME = "exp-dual-half-crop-each-half-own-resolution-ceiling"
+EXPERIMENT_NAME = "exp-retryscope-attempt2-doors-rooms-spatial-sweep-crosscheck"
 DESCRIPTION = (
-    "Experiment #1 tonight (2026-12-13). Baseline to beat: effective "
+    "Experiment #2 tonight (2026-12-12). Baseline to beat: effective "
+    "F1=0.8032, tonight's own fresh baseline log (logs/baseline-"
+    "20261212-020006.log), read directly this session: Duplex_A_20110907 "
+    "raw=post F1=0.776 (beams 0/8, wall_types 3/8, windows 14/24, rooms "
+    "19/21, slabs 20/21, doors 14/14, railings_guards 4/4, stairs_"
+    "elevators 2/2; Level_1 121.4s, Level_2 256.9s), NBU_MedicalClinic_"
+    "Arch raw=post F1=0.8304 (doors 192/254, rooms 183/269, sprinklers "
+    "0/10, wall_types 5/7, plumbing_fixtures 2/3, windows 58/58, "
+    "equipment/railings_guards/slabs/stairs_elevators all 1.00; "
+    "First_Floor 199.4s, Second_Floor 435.6s), phantom probes clean both "
+    "docs. Slot 1 tonight (exp-activate-orphaned-type-synonym-expansion-"
+    "dead-return-bug, 0.8032->0.7573, discarded) touched postprocess() "
+    "only -- activating previously-dead wall_types/equipment type-"
+    "synonym code made both categories WORSE on both docs (confirmed in "
+    "logs/exp-20261212-021700.log: Duplex wall_types 3/8->1/8, Clinic "
+    "equipment 2/2->0/2) -- unrelated to this slot, which touches only "
+    "preprocess() and does not reuse or revisit that mechanism.\n\n"
+    "NBU_MedicalClinic_Arch--ifc-render-Second_Floor.png's own 435.6s "
+    "elapsed time is the finding this slot acts on. Read the "
+    "subprocess.run monkeypatch directly this session (Fix 8, just "
+    "above RETRY_SCOPE_SHRINK's definition): 'if kw.get(\"timeout\") == "
+    "120: kw[\"timeout\"] = 300' -- every attempt, including retries, "
+    "gets a 300s kill. 435.6s exceeds a single 300s window, so this can "
+    "only be attempt 1 timing out at 300s (0 elements, discarded) "
+    "followed by attempt 2 -- RETRY_SCOPE_SHRINK -- finishing cleanly "
+    "in the remaining 135.6s of its own 300s budget: 164s (55%) of that "
+    "second window unused. First_Floor's 199.4s, under 300s, is "
+    "consistent with a clean attempt-1 finish, never reaching "
+    "RETRY_SCOPE_SHRINK at all tonight. Clinic doors (192/254, 76%) and "
+    "rooms (183/269, 68%) read P=1.00 on both categories -- precision-"
+    "perfect, so this is a recall gap, not cap saturation or "
+    "fabrication, and with Second_Floor's own 164s of idle margin, not "
+    "a time-pressure gap either.\n\n"
+    "Grepped this file's full history for 'RETRY_SCOPE_SHRINK' before "
+    "writing this hypothesis (not assumed): every past edit to this "
+    "string added or reordered categories, raised/lowered its doors/"
+    "rooms cap (90->50->65->155 across several nights), or added the "
+    "no-preamble reinforcement -- none of them ported the spatial-"
+    "sweep-order instruction (exp-systematic-spatial-sweep-doors-rooms-"
+    "dense-wings) or the door/private-room-count cross-check (exp-doors-"
+    "roomcount-crosscheck-dense-cubicle-rows, 2026-11-26, kept) from the "
+    "main schema's own step 7/8 into this retry string. Both were "
+    "measured net-positive or neutral-with-upside where they currently "
+    "live (SYSTEM_PROMPT_OVERRIDE step 7/8, untouched by this slot) -- "
+    "this is the first time either is tried on the retry path "
+    "specifically, which is exactly the path tonight's own log shows "
+    "landing on Clinic with the largest recall gap on either doc.\n\n"
+    "Change (preprocess() only, the RETRY_SCOPE_SHRINK string, one "
+    "site; RETRY_SCOPE_SHRINK_FINAL, SYSTEM_PROMPT_OVERRIDE, PARAMS, and "
+    "postprocess() all untouched): after the existing doors/rooms cap-"
+    "155 sentence and before 'Never fabricate...', inserted two "
+    "sentences -- sweep both categories in one consistent spatial order "
+    "(the same wording the main schema's rooms/doors steps already use), "
+    "then cross-check the door count against the level's own private-"
+    "room count and look again at a dense row for an overlapping-swing-"
+    "arc door if doors reads well below it, closing with the same "
+    "'list only a door you can actually see, never one invented to "
+    "match the count' guard the main-schema version uses. Cap (155), "
+    "key order, and every other key's wording in this string are "
+    "byte-for-byte unchanged.\n\n"
+    "No-regression argument: this code path is only reached after an "
+    "attempt-1 timeout. Tonight's own Duplex images (121.4s, 256.9s, "
+    "both under 300s) never reach it, so this is a provable no-op for "
+    "Duplex regardless of outcome. For Clinic, First_Floor's clean "
+    "199.4s finish means it too is unaffected unless some future night "
+    "pushes it past 300s. On a night no image times out at all, this "
+    "entire edit is inert by construction -- the same no-op argument "
+    "this file's history already uses for every other edit scoped to a "
+    "conditionally-reached code path. The two new sentences are pure "
+    "guidance text, appended, never altering the cap, schema keys, or "
+    "item shape downstream scorers depend on -- the same 'transform, "
+    "never invent' framing this file's history already validated when "
+    "porting these exact two mechanisms onto the main schema. "
+    "RETRY_SCOPE_SHRINK already forbids narration ('your very first "
+    "character must be {... never a sentence, label, or summary'), so "
+    "the cross-check is performed silently while assembling the list, "
+    "not written out as extra generated text -- the output-length risk "
+    "this adds is the handful of extra doors it may surface, not any "
+    "narrated reasoning.\n\n"
+    "Expected magnitude, stated honestly: conditional on an attempt-1 "
+    "timeout actually occurring on a future night, which is run-to-run "
+    "and image-specific (not every night's Clinic image retries -- "
+    "recent nights checked in this file's history show both finishing "
+    "clean as often as not). When it does fire, recovering even a "
+    "handful of Clinic's 62 missing doors or 86 missing rooms this slot "
+    "would move those two categories' F1 up from today's 0.861/0.81 "
+    "toward 1.0, each worth roughly +0.02-0.04 to Clinic's own doc F1 "
+    "at their 1-of-10-category weight -- comparable in scale to the "
+    "main-schema version of this same fix when it was first kept. A "
+    "flat result where the retry path is confirmed to have fired (same "
+    "435s-class elapsed time signature) most likely means the model's "
+    "own vision ceiling, not the wording, is the binding constraint on "
+    "this narrower prompt.\n\n"
+    "How to read next slot's log: check whether any image's elapsed "
+    "time again exceeds 300s (confirming the retry path fired) and, if "
+    "so, whether Clinic's doors/rooms correct-counts rise off today's "
+    "192/254 and 183/269 aggregate (both images combined, so isolate "
+    "which image retried before attributing any change). If no image "
+    "retries, this slot reads as an unexercised no-op, not a failure -- "
+    "confirm every other category on both docs holds flat against "
+    "tonight's cited baseline numbers, consistent with this edit's "
+    "scope being limited to RETRY_SCOPE_SHRINK alone."
+)
+
+EXPERIMENT_NAME = "exp-area-bound-half-split-resolution-floor"
+DESCRIPTION = (
+    "Experiment #2 tonight (2026-12-13). Baseline to beat: effective "
     "F1=0.8118, tonight's own fresh baseline log (logs/baseline-"
     "20261213-020005.log), read directly this session: Duplex_A_20110907 "
     "raw=post F1=0.8551 (beams 4/8, doors 14/14, railings_guards 4/4, "
     "rooms 19/21, slabs 20/21, stairs_elevators 2/2, wall_types 3/8, "
-    "windows 13/24), NBU_MedicalClinic_Arch raw=post F1=0.7686 (doors "
-    "165/254, equipment 2/2, plumbing_fixtures 1/3, railings_guards 9/9, "
-    "rooms 182/269, slabs 3/3, sprinklers 0/10, stairs_elevators 3/3, "
-    "wall_types 3/7, windows 57/58), phantom probes clean both docs.\n\n"
-    "Checked and ruled out this session before writing this hypothesis, "
-    "not assumed: (1) PARAMS is still dead code -- read run() directly "
-    "this session (the function after END EXPERIMENT CONFIG): the "
-    "claude_bin subprocess call only ever reads SYSTEM_PROMPT_OVERRIDE "
-    "and the string preprocess() returns; PARAMS never appears anywhere "
-    "in run(). This confirms the 2026-09-01 finding (line ~1107 of this "
-    "file) still holds today, which means 2026-11-18's own suggested "
-    "'next untried lever, adaptive_dpi (PARAMS, currently False)' (line "
-    "~6674) was never actually reachable and would have been a wasted "
-    "slot -- not tried tonight, and should not be tried by a future slot "
-    "either unless PARAMS is first wired into run() by a human. (2) "
-    "Raising preprocess()'s own MAX_LONG_EDGE/MAX_AREA resize ceiling "
-    "was already closed out 2026-09-05 (line ~650): those numbers match "
-    "Anthropic's own documented Claude vision ingestion ceiling, so a "
-    "single image is downscaled to the same pixels either way -- a dead "
-    "lever, correctly not retried since. (3) 2026-09-20 (line ~2033) "
-    "logged 'image tiling... preprocess() takes one path and returns "
-    "one path, and run() does one timed call per returned image, so a "
-    "fan-out isn't reachable from CONFIG' -- true for a fan-out of "
-    "separate timed subprocess calls, which this edit does not attempt. "
-    "It stays inside the one existing claude_bin call per manifest "
-    "image: preprocess() still returns one string, just a string "
-    "naming two file paths instead of one. run()'s own prompt already "
-    "reads 'Read the image at {img_path_str} and extract...' every "
-    "night -- the Claude CLI process (--allowedTools Read) resolves "
-    "that path by calling its Read tool. Two absolute paths named in "
-    "the same sentence should resolve to two Read calls in the same "
-    "agentic turn, the same mechanism already proven nightly for one "
-    "path, not a second subprocess invocation.\n\n"
-    "Mechanism: crop the already-autocropped sheet (full native "
-    "resolution, captured before the existing single-image LANCZOS "
-    "downscale) into two overlapping halves along its LONGER axis, "
-    "then resize EACH half independently up to the exact same "
-    "MAX_LONG_EDGE=1568 / MAX_AREA=1,150,000 ceiling the whole sheet "
-    "today has to share as one image. Two images each hitting that "
-    "ceiling on their own content is real added linear resolution on "
-    "fine linework and dense text, not a second resize of already-"
-    "downscaled pixels -- the exact distinction that makes this "
-    "different from the dead lever closed out 2026-09-05. An 8% overlap "
-    "band at the seam (4% past the midline on each half) reduces the "
-    "chance any single room/door/window symbol or label falls exactly "
-    "on the cut with no full copy on either side.\n\n"
-    "Why these two docs, honestly: today's weakest categories on both -- "
-    "Duplex wall_types 3/8 and windows 13/24, Clinic wall_types 3/7 and "
-    "the dense doors/rooms counts (165/254, 182/269) -- all depend on "
-    "legibility of either fine linework (stud-width wall categories, "
-    "beam lines) or small printed tags/labels in a crowded sheet, "
-    "exactly what more linear resolution per unit area should help "
-    "with. Every one of these categories already carries multiple "
-    "prior dedicated wording-only attempts in this file's history "
-    "(wall_types alone: furring/foundation/partywall, rated/toilet-"
-    "partition, canonical-list, dual-width, lookagain-threshold, gray-"
-    "other-mep cues -- all already live in SYSTEM_PROMPT_OVERRIDE step "
-    "2, read in full this session), so this slot targets the one "
-    "mechanism category -- resolution -- that no prior slot's wording "
-    "change could reach, rather than repeating a wording angle already "
-    "mined close to flat.\n\n"
+    "windows 13/24; Level_1 116.2s, Level_2 110.3s), NBU_MedicalClinic_"
+    "Arch raw=post F1=0.7686 (doors 165/254, equipment 2/2, plumbing_"
+    "fixtures 1/3, railings_guards 9/9, rooms 182/269, slabs 3/3, "
+    "sprinklers 0/10, stairs_elevators 3/3, wall_types 3/7, windows "
+    "57/58; First_Floor 184.6s, Second_Floor 182.8s), phantom probes "
+    "clean both docs.\n\n"
+    "Slot 1 tonight (exp-dual-half-crop-each-half-own-resolution-ceiling, "
+    "read directly from logs/exp-20261213-021000.log, 0.8118->0.7833, "
+    "discarded) split BOTH images unconditionally into two overlapping "
+    "halves, each independently resized up to the same MAX_LONG_EDGE/"
+    "MAX_AREA ceiling the whole sheet otherwise shares. That slot's own "
+    "numbers are a mixed, legible result, not a flat failure: Clinic "
+    "gained real recall from the extra resolution (doors 165->227/254, "
+    "rooms 182->208/269, doc F1 0.769->0.791), while Duplex lost its "
+    "entire beams category outright (4/8->0/8, doc F1 0.855->0.776) with "
+    "every other Duplex category flat or marginally up (windows "
+    "13->14/24). The net loss came entirely from Duplex, a doc that did "
+    "not need splitting: its images are already read correctly today "
+    "(doors 14/14, railings_guards 4/4, stairs_elevators 2/2 -- all "
+    "perfect), and beams specifically needs one continuous gray line "
+    "traced through a room's open interior (SYSTEM_PROMPT_OVERRIDE step "
+    "3), which an unconditional seam cut straight through the sheet's "
+    "open spans is exactly positioned to sever or hide on a narrow "
+    "building where no resolution gain was even needed to begin with.\n\n"
     "Change (preprocess() only; SYSTEM_PROMPT_OVERRIDE, PARAMS, and "
-    "postprocess() all byte-for-byte unchanged): captures the post-"
-    "autocrop, pre-downscale RGB image under a new name (rgb_full) "
-    "right where the existing autocrop block already finishes, so the "
-    "existing single-image resize/sharpen/quantize/save path below it "
-    "is completely untouched and still produces dst exactly as before. "
-    "After that existing path saves dst, a new block -- wrapped in its "
-    "own try/except -- splits rgb_full into the two overlapping halves "
-    "described above, resizes/autocontrasts/sharpens/quantizes each "
-    "with the identical calls the single-image path already uses, "
-    "saves them under a distinctly-named cache dir "
-    "(_split2_e1568_a1150000_ov8, so a stale cache can never cross with "
-    "the existing _preresized_* dir or a different overlap setting), "
-    "and returns a string naming both paths plus one parenthetical "
-    "sentence telling the model they are overlapping halves of one "
-    "sheet and to count a seam-duplicated element once, not twice. On "
-    "any exception in that new block, it falls back to returning str"
-    "(dst) -- the already-correct, already-nightly-proven single-image "
-    "path -- never to the unprocessed original. The pre-existing "
-    "function-level try/except (unchanged, wraps everything) stands "
-    "behind that as a second net. No cap, schema key, item shape, or "
-    "wording in SYSTEM_PROMPT_OVERRIDE is touched, so this cannot change "
-    "what the model is asked to extract, only what pixels it reads it "
-    "from -- and postprocess() is untouched, so the fabrication probes "
-    "(which only exercise postprocess()) are unaffected by construction.\n\n"
-    "No-op/inertness argument: the new block sits after the function's "
-    "existing early-return ('if scale >= 1.0 and (w, h) == (w0, h0): "
-    "return image_path'), so on any image whose native resolution "
-    "already fits under 1568px/1.15MP with no autocrop change, this "
-    "block never runs at all -- identical to tonight's current "
-    "behavior for that image. Both eval docs' renders are already known "
-    "to exceed that ceiling before resize (the existing single-dst path "
-    "resizes them every night, every log checked this session included), "
-    "so the new block does execute on both docs tonight -- this is the "
-    "intended test, not a dead path on the only two documents that "
-    "matter for scoring.\n\n"
-    "Risk, stated honestly: timeout is this file's own documented "
-    "dominant failure mode (Fix 8's subprocess.run monkeypatch extends "
-    "every attempt, including retries, to a 300s kill; several past "
-    "nights' logs checked this session show Clinic's Second_Floor "
-    "landing anywhere from 180s to 435s+). Reading two images instead "
-    "of one adds real per-call vision-ingestion overhead on top of "
-    "whatever that budget already costs -- this is a genuine, not "
-    "merely theoretical, risk this slot cannot rule out from a log that "
-    "does not exist yet. It is bounded, not open-ended, for three "
-    "reasons: the total real content to transcribe does not increase "
-    "(each half covers roughly half the sheet's rooms/doors, now at "
-    "higher per-unit legibility, not double the total labels to read); "
-    "the nested try/except means a bug in the new crop/resize code "
-    "degrades to tonight's own current single-image behavior, not a "
-    "crash or a worse fallback; and the 8% overlap plus explicit "
-    "count-once guidance bounds the double-count failure mode to a "
-    "precision risk (a few extra claimed instances at the seam), not an "
-    "unbounded one, on categories that have read P=1.00 all year.\n\n"
-    "How to read next slot's log: first check elapsed time on "
-    "NBU_MedicalClinic_Arch--ifc-render-Second_Floor specifically, the "
-    "image closest to the 300s boundary in this file's own history -- "
-    "if it (or any image) now exceeds 300s where a comparable night did "
-    "not, or returns 0 elements, the two-read overhead crossed the "
-    "timeout and the next slot should shrink the overlap or scope this "
-    "to one doc rather than re-try the same split unchanged. If elapsed "
-    "time stays comparable to tonight's own baseline log and wall_types "
-    "/ windows / beams / doors / rooms correct-counts rise on either doc "
-    "with no category elsewhere dropping (watch doors/windows precision "
-    "specifically for any drop below 1.00, the seam-duplication tell), "
-    "the resolution ceiling is confirmed as a real, exploitable lever "
-    "and a future slot can extend it (smaller overlap, or a true "
-    "quadrant split scoped to Clinic's own densest floor). A flat "
-    "result with no timeout crossed means per-image resolution was not "
-    "actually the bottleneck on this model for these renders, which is "
-    "itself worth knowing before any future slot spends one on another "
-    "resolution-shaped lever."
+    "postprocess() all byte-for-byte unchanged from tonight's baseline): "
+    "re-added the two-overlapping-halves mechanism exactly as slot 1 "
+    "built it (same 4%-past-midline-each-side overlap, same per-half "
+    "independent resize to MAX_LONG_EDGE=1568/MAX_AREA=1,150,000, same "
+    "fallback-to-single-image try/except), but gated it on one new "
+    "condition computed from the image's own post-autocrop geometry, "
+    "already partially computed by the existing resize block: "
+    "scale_edge = the shrink the long-edge cap alone would force, "
+    "scale_area = the shrink the area cap alone would force. The "
+    "original code already took min(scale_edge, scale_area) sequentially "
+    "(verified by re-deriving it algebraically this session: the second "
+    "`if area * scale**2 > MAX_AREA` check after the edge-based scale is "
+    "applied is mathematically equivalent to comparing raw scale_area "
+    "against scale_edge directly) -- this edit only exposes WHICH one "
+    "binds, as a new area_bound = scale_area < scale_edge boolean, and "
+    "splits only when area_bound is true. scale_area < scale_edge is "
+    "only possible when width is close enough to the (per this file's "
+    "own preprocess() docstring) fixed long edge that total pixel count, "
+    "not one dimension, is the actual constraint -- the geometric "
+    "signature of a wide, sprawling sheet, which loses disproportionately "
+    "more resolution under the shared single-image budget than a narrow "
+    "one does. This is a property of each image's own measured pixels, "
+    "never the doc's filename or ground truth, so it generalizes to any "
+    "future doc: a narrow sheet takes the untouched single-image path "
+    "regardless of which corpus it comes from.\n\n"
+    "No-op argument for a narrow sheet, the same style of argument this "
+    "file's history already uses for every conditionally-reached "
+    "mechanism: when scale_area >= scale_edge, area_bound is false and "
+    "the new block is skipped entirely -- every line below it (resize, "
+    "autocontrast, sharpen, quantize, save) is the exact pre-existing "
+    "code, now reached through a renamed _finish() helper that performs "
+    "the identical three calls in the identical order, so a doc that "
+    "does not satisfy the gate produces byte-identical output to "
+    "tonight's baseline. This file's own fixed-3539px-long-edge finding "
+    "(preprocess() docstring, exp-autocrop-blank-margin-before-resize) "
+    "means long-edge is the height and width varies by building "
+    "footprint -- consistent with Duplex (a 2-unit residential building) "
+    "plausibly being narrow enough to stay edge-bound while Clinic (a "
+    "larger institutional building) is wide enough to go area-bound, but "
+    "this is stated as a plausible expectation, not assumed as fact: the "
+    "gate is computed fresh from each image's own real pixels at "
+    "runtime, so whichever doc actually satisfies it will show up "
+    "directly in next slot's per-doc elapsed times and correct-counts "
+    "regardless of this guess.\n\n"
+    "Risk, stated honestly, carried over from slot 1 and unchanged by "
+    "this edit: reading two images instead of one adds real per-call "
+    "vision-ingestion time on top of this file's own documented dominant "
+    "failure mode (timeouts), for whichever doc the gate actually fires "
+    "on. Slot 1's own log shows neither doc crossing its 300s kill time "
+    "despite reading two images each (Clinic's slower image, Second_"
+    "Floor, finished in 182.8s baseline vs tonight's slot 1 data point "
+    "being First_Floor; both images stayed well inside the 300s window "
+    "in that log), so the time risk did not materialize there -- "
+    "unchanged mechanically here since the per-half work is identical, "
+    "only now scoped to fewer images.\n\n"
+    "Expected magnitude: if the gate fires on Clinic only (as slot 1's "
+    "own result suggests it should, since Clinic is where the "
+    "resolution gain actually showed up), this recovers slot 1's doors/"
+    "rooms gains on Clinic (F1 0.769->0.791) with zero exposure to "
+    "Duplex's beams regression, since Duplex would take the untouched "
+    "single-image path -- worth roughly +0.011 overall (half of Clinic's "
+    "+0.022 doc F1 gain, per the unweighted two-doc mean). If the gate "
+    "instead fires on neither doc (scale_area never beats scale_edge on "
+    "either), this is a no-op matching tonight's baseline exactly -- "
+    "informative on its own, since it would mean neither eval doc is "
+    "actually area-bound and this mechanism needs a different trigger, "
+    "not a repeat of this same gate.\n\n"
+    "How to read next slot's log: check which doc's elapsed time and "
+    "element count pattern matches slot 1's split signature (two smaller "
+    "per-image times, a higher total element count on that doc) versus "
+    "which stays byte-identical to tonight's baseline numbers above. If "
+    "Clinic's doors/rooms rise toward slot 1's 227/254 and 208/269 while "
+    "Duplex's beams stays at 4/8 (not 0/8), the gate worked as designed. "
+    "If Duplex's beams drops anyway, area_bound fired on Duplex too -- "
+    "unexpected given its narrow-building framing above -- and the next "
+    "slot should tighten the gate (e.g. require area_bound by some "
+    "margin, not just any amount) rather than reverting the whole "
+    "mechanism, since the underlying resolution gain on Clinic is real "
+    "and already measured."
 )
 
 # Extraction parameters (mirror extract.py options)
@@ -9994,6 +10071,16 @@ def preprocess(image_path: str) -> str:
     closest to where generation actually begins -- rather than another
     repair function. See DESCRIPTION for why both of tonight's prior
     repair-based slots never got a chance to fire.
+
+    exp-area-bound-half-split-resolution-floor (2026-12-13, experiment #2
+    tonight): extends the resize block below with a geometric gate. A
+    sheet only gets split into two overlapping halves (each independently
+    resized up to the same MAX_LONG_EDGE/MAX_AREA ceiling the whole image
+    otherwise has to share) when the AREA cap, not the long-edge cap, is
+    what actually forces it smaller -- the signature of a wide/dense sheet
+    losing more relative resolution than a narrow one. Every other sheet
+    takes the single-image path unchanged. See DESCRIPTION for the full
+    trace against tonight's slot 1 (unconditional split, discarded).
     """
     import subprocess as _sp
     if not hasattr(_sp, "_claude_arg_fix_applied"):
@@ -10640,104 +10727,93 @@ def preprocess(image_path: str) -> str:
                 if cropped_area < 0.92 * (w0 * h0):
                     rgb = rgb.crop((left, top, right, bottom))
 
-            # exp-dual-half-crop-each-half-own-resolution-ceiling (2026-12-13):
-            # snapshot the autocropped, pre-downscale image so the split
-            # block below (after dst is saved) can give each half its own
-            # independent resize-to-ceiling instead of cropping already-
-            # downscaled pixels. See DESCRIPTION for the full trace.
-            rgb_full = rgb.copy()
-
             w, h = rgb.size
             long_edge = max(w, h)
             area = w * h
-            scale = 1.0
-            if long_edge > MAX_LONG_EDGE:
-                scale = min(scale, MAX_LONG_EDGE / long_edge)
-            if area * (scale ** 2) > MAX_AREA:
-                scale = min(scale, (MAX_AREA / area) ** 0.5)
+            scale_edge = min(1.0, MAX_LONG_EDGE / long_edge) if long_edge > MAX_LONG_EDGE else 1.0
+            scale_area = min(1.0, (MAX_AREA / area) ** 0.5) if area > MAX_AREA else 1.0
+            scale = min(scale_edge, scale_area)
+            area_bound = scale_area < scale_edge
+
+            def _finish(img):
+                img = ImageOps.autocontrast(img, cutoff=1)
+                img = img.filter(
+                    ImageFilter.UnsharpMask(radius=1, percent=130, threshold=0)
+                )
+                return img.convert("P", palette=Image.ADAPTIVE, colors=256)
+
             if scale >= 1.0 and (w, h) == (w0, h0):
                 return image_path
+
+            # exp-area-bound-half-split-resolution-floor (2026-12-13): only
+            # fires when the AREA cap, not the long-edge cap, is what forces
+            # this image smaller (scale_area < scale_edge) -- that only
+            # happens when width is close enough to the long edge that
+            # total pixel count, not one dimension, binds, i.e. a wide/
+            # dense sheet losing more relative resolution than a narrow
+            # one under the single-image budget below. Gated on this
+            # image's own measured geometry, not a doc name or GT lookup,
+            # so a narrow sheet (edge-bound) takes the untouched
+            # single-image path exactly as every night before this one.
+            if area_bound:
+                try:
+                    split_dir = cache_dir.parent / f"{cache_dir.name}_split2ov8"
+                    part_paths = [split_dir / f"{src.stem}.{s}.png" for s in ("a", "b")]
+                    if not all(p.exists() for p in part_paths):
+                        split_dir.mkdir(exist_ok=True)
+                        vertical = w >= h  # split along the longer (width) axis
+                        dim = w if vertical else h
+                        half = dim / 2
+                        ov = round(dim * 0.04)  # 4% past the midline each side = 8% total overlap band
+                        if vertical:
+                            boxes = (
+                                (0, 0, min(w, round(half + ov)), h),
+                                (max(0, round(half - ov)), 0, w, h),
+                            )
+                        else:
+                            boxes = (
+                                (0, 0, w, min(h, round(half + ov))),
+                                (0, max(0, round(half - ov)), w, h),
+                            )
+                        for part_dst, box in zip(part_paths, boxes):
+                            part = rgb.crop(box)
+                            pw, ph = part.size
+                            p_long, p_area = max(pw, ph), pw * ph
+                            p_scale = min(1.0, MAX_LONG_EDGE / p_long) if p_long > MAX_LONG_EDGE else 1.0
+                            if p_area * (p_scale ** 2) > MAX_AREA:
+                                p_scale = min(p_scale, (MAX_AREA / p_area) ** 0.5)
+                            if p_scale < 1.0:
+                                part = part.resize(
+                                    (max(1, round(pw * p_scale)), max(1, round(ph * p_scale))),
+                                    Image.LANCZOS,
+                                )
+                            _finish(part).save(part_dst, "PNG", optimize=True)
+                    return (
+                        f"{part_paths[0]} and {part_paths[1]} (two "
+                        "overlapping halves of one floor plan sheet, split "
+                        "for resolution -- count every element once, not "
+                        "once per half it appears in)"
+                    )
+                except Exception:
+                    # any crop/resize/save failure here is safe to swallow:
+                    # falling through to the already-proven single-image
+                    # path below is strictly safer than raising out of
+                    # preprocess(), whose own outer except already treats
+                    # any failure as "return the unprocessed original".
+                    pass
+
             if scale < 1.0:
                 rgb = rgb.resize(
                     (max(1, round(w * scale)), max(1, round(h * scale))),
                     Image.LANCZOS,
                 )
-            rgb = ImageOps.autocontrast(rgb, cutoff=1)
-            rgb = rgb.filter(
-                ImageFilter.UnsharpMask(radius=1, percent=130, threshold=0)
-            )
             cache_dir.mkdir(exist_ok=True)
             # exp-png-palette-quantize-cut-payload-bytes-clinic-timeout
             # (2026-10-31): re-encode only, same pixels -- see docstring
             # above and DESCRIPTION for why.
-            indexed = rgb.convert("P", palette=Image.ADAPTIVE, colors=256)
+            indexed = _finish(rgb)
             indexed.save(dst, "PNG", optimize=True)
-
-            # exp-dual-half-crop-each-half-own-resolution-ceiling (2026-12-13):
-            # split the pre-downscale rgb_full into two overlapping halves
-            # along the longer axis and resize EACH independently up to the
-            # same MAX_LONG_EDGE/MAX_AREA ceiling the whole sheet alone has
-            # to share as one image. Isolated in its own try/except: any
-            # failure here falls back to dst, the already-correct single-
-            # image path above, never to the unprocessed original. See
-            # DESCRIPTION for the full no-op/risk trace.
-            dual_result = None
-            try:
-                fw, fh = rgb_full.size
-                split_vertical = fw >= fh
-                overlap_frac = 0.08
-                if split_vertical:
-                    cut = fw // 2
-                    pad = max(1, round(fw * overlap_frac / 2))
-                    box_a = (0, 0, min(fw, cut + pad), fh)
-                    box_b = (max(0, cut - pad), 0, fw, fh)
-                else:
-                    cut = fh // 2
-                    pad = max(1, round(fh * overlap_frac / 2))
-                    box_a = (0, 0, fw, min(fh, cut + pad))
-                    box_b = (0, max(0, cut - pad), fw, fh)
-
-                def _finish_half(half_img):
-                    hw, hh = half_img.size
-                    h_long = max(hw, hh)
-                    h_area = hw * hh
-                    h_scale = 1.0
-                    if h_long > MAX_LONG_EDGE:
-                        h_scale = min(h_scale, MAX_LONG_EDGE / h_long)
-                    if h_area * (h_scale ** 2) > MAX_AREA:
-                        h_scale = min(h_scale, (MAX_AREA / h_area) ** 0.5)
-                    if h_scale < 1.0:
-                        half_img = half_img.resize(
-                            (max(1, round(hw * h_scale)), max(1, round(hh * h_scale))),
-                            Image.LANCZOS,
-                        )
-                    half_img = ImageOps.autocontrast(half_img, cutoff=1)
-                    half_img = half_img.filter(
-                        ImageFilter.UnsharpMask(radius=1, percent=130, threshold=0)
-                    )
-                    return half_img.convert("P", palette=Image.ADAPTIVE, colors=256)
-
-                half_a = _finish_half(rgb_full.crop(box_a))
-                half_b = _finish_half(rgb_full.crop(box_b))
-
-                split_dir = src.parent / f"_split2_e{MAX_LONG_EDGE}_a{MAX_AREA}_ov8"
-                split_dir.mkdir(exist_ok=True)
-                dst_a = split_dir / (src.stem + ".halfA.png")
-                dst_b = split_dir / (src.stem + ".halfB.png")
-                half_a.save(dst_a, "PNG", optimize=True)
-                half_b.save(dst_b, "PNG", optimize=True)
-
-                side = "left and right halves" if split_vertical else "top and bottom halves"
-                dual_result = (
-                    f"{dst_a} and then at {dst_b} ({side} of the same floor "
-                    f"plan sheet, overlapping slightly at the shared seam -- "
-                    f"read both before extracting anything, and if the same "
-                    f"room, door, or window label/symbol appears in both "
-                    f"images near that seam, count it only once, never twice)"
-                )
-            except Exception:
-                dual_result = None
-        return dual_result or str(dst)
+        return str(dst)
     except Exception:
         return image_path
 
