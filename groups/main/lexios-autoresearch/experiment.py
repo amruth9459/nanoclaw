@@ -9372,6 +9372,113 @@ DESCRIPTION = (
     "numbers, since no other step was touched."
 )
 
+EXPERIMENT_NAME = "exp-area-bound-split-cache-fix"
+DESCRIPTION = (
+    "Tonight's 3rd slot (2026-12-14). Baseline to beat: effective F1=0.8369, "
+    "this file's on-disk state going in (exp-plumbing-fixtures-plain-tag-vs-"
+    "partition-subtag, kept slot 1 tonight: Duplex_A_20110907 raw=post "
+    "F1=0.8831, NBU_MedicalClinic_Arch raw=post F1=0.7826, phantom probes "
+    "clean both docs). Slot 2 tonight (logs/exp-20261214-023414.log, "
+    "0.8369->0.7839, discarded) removed wall_types from the institutional-"
+    "density skip-list, claimed as a no-op for Duplex -- but Duplex's own "
+    "beams dropped 4/8->0/8 anyway (doc F1 0.883->0.791) alongside a smaller "
+    "Clinic doors regression (203->184/254). Not repeated or touched here; "
+    "this slot edits preprocess() only, zero overlap with wall_types or "
+    "beams text.\n\n"
+    "Grounded in direct inspection this session, not assumed: I read both "
+    "eval images with the Read tool. NBU_MedicalClinic_Arch--ifc-render-"
+    "First_Floor.png measured 2516x3539px; Duplex_A_20110907--ifc-render-"
+    "Level_1.png measured 1092x3539px -- both share the fixed 3539px height "
+    "this file's own preprocess() docstring already documents, width "
+    "varying by footprint exactly as that docstring describes. Computing "
+    "this file's own area_bound formula (scale_edge=1568/long_edge, "
+    "scale_area=sqrt(1150000/area), area_bound = scale_area < scale_edge) "
+    "on these real numbers: Clinic scale_edge=0.443, scale_area=0.359 -> "
+    "area_bound=TRUE. Duplex scale_edge=0.443, scale_area=0.545 -> "
+    "area_bound=FALSE. Algebraically, area_bound is true exactly when "
+    "height < 2.1377*width; for Clinic (width 2516) that threshold is "
+    "height<5379, comfortably above the actual 3539 and only gets MORE "
+    "true under the autocrop step above (which can only shrink height, "
+    "per the docstring's own 'mostly vertical' crop expectation, never "
+    "width) -- so area_bound=TRUE for Clinic is robust to autocrop "
+    "specifics, not a borderline call.\n\n"
+    "Yet grepping this directory tree this session found zero files or "
+    "folders matching '*split2ov8*' anywhere under ground-truth/ -- the "
+    "split cache directory exp-area-bound-half-split-resolution-floor "
+    "(2026-12-13, kept 0.8118->0.8782) creates on every area_bound=True "
+    "call. Reading preprocess() directly explains why: `dst = cache_dir / "
+    "(src.stem + '.png')` followed immediately by `if dst.exists(): return "
+    "str(dst)` runs BEFORE the image is even opened, long before "
+    "area_bound is computed a few lines later. cache_dir's name "
+    "('_preresized_e1568_a1150000_usm1-130-0_acrop-t12-p2_ac1_pal256opt') "
+    "has not changed since the 'pal256opt' suffix was added 2026-10-31 "
+    "(grepped this file's own history for that string to confirm the "
+    "date) -- six weeks before the split branch existed. Both eval docs' "
+    "plain dst files have been sitting in that unchanged cache_dir since "
+    "then (confirmed: the directory itself is present on disk, dated "
+    "cache dirs from that era never get cleaned up, per every other "
+    "surviving _preresized_* folder from this file's own history still "
+    "on disk right now). So on every single run since 2026-12-13, "
+    "INCLUDING the measurement that got this exact mechanism kept, this "
+    "early return fired first and the area_bound branch below it never "
+    "ran at all on either doc. The split branch has been dead code since "
+    "the hour it was written; 12-13's own measured +0.066 F1 that night "
+    "could not have come from it and was necessarily ordinary run-to-run "
+    "vision variance landing on the same side as the hypothesis by "
+    "coincidence -- the exact failure mode this file's own history "
+    "repeatedly warns about elsewhere.\n\n"
+    "Change (preprocess() only, two small moves, no new logic): removed "
+    "the `if dst.exists(): return str(dst)` check from right after "
+    "cache_dir/dst are defined (before Image.open), and added the "
+    "identical check back in, unchanged, directly after the area_bound "
+    "try/except block ends (right before `if scale < 1.0:`). "
+    "SYSTEM_PROMPT_OVERRIDE, PARAMS, and postprocess() are byte-for-byte "
+    "unchanged; the area_bound split logic itself (overlap math, resize "
+    "ceilings, part-cache check, exception handling) is untouched line "
+    "for line, only now actually reachable.\n\n"
+    "No-regression argument for Duplex, specific to the measured numbers "
+    "above, not assumed: area_bound=FALSE there by a comfortable, non-"
+    "borderline margin (0.545 vs 0.443), so Duplex still takes the exact "
+    "same single-image resize path it always did -- it now opens the "
+    "image and recomputes scale/area_bound before hitting dst.exists() "
+    "instead of before, but the cached file it returns is the identical "
+    "file, same bytes, same path. The only cost is a few hundred "
+    "milliseconds of PIL decode+diff work per image, and that work runs "
+    "inside preprocess(), which this file's own docstring already "
+    "establishes is free of run()'s subprocess.run(timeout=120) clock -- "
+    "stated honestly as a real, nonzero added cost, just not one that can "
+    "affect any score or any generation-time budget.\n\n"
+    "Risk, stated honestly: the split branch, having never actually run "
+    "before, is now live for the first time on a real measurement. "
+    "exp-dual-half-crop-each-half-own-resolution-ceiling (2026-12-13 slot "
+    "1, which split unconditionally rather than through this gate) is the "
+    "only direct evidence of what this code does when it actually "
+    "executes: Clinic doors 165->227/254 and rooms 182->208/269 (doc F1 "
+    "0.769->0.791), both images finishing under the 300s kill time. That "
+    "slot's Duplex beams regression (4/8->0/8) came from splitting a doc "
+    "that did not need it; this gate exists specifically so Duplex never "
+    "takes that path, per the area_bound=FALSE margin above.\n\n"
+    "Expected magnitude: if tonight's run reproduces anything close to "
+    "slot 1's Clinic gain (doc F1 +0.022), that is roughly +0.011 overall "
+    "(unweighted two-doc mean) on top of whatever tonight's run-to-run "
+    "vision variance does independently -- the two are not separable from "
+    "a single run, which is exactly why the next check below matters more "
+    "than the aggregate number alone.\n\n"
+    "How to read next slot's log: confirm the split actually fired by "
+    "checking for new files under ground-truth/_preresized_e1568_a1150000_"
+    "usm1-130-0_acrop-t12-p2_ac1_pal256opt_split2ov8/ -- their presence is "
+    "unambiguous proof this edit worked, independent of the F1 number. If "
+    "they exist and Clinic's doors/rooms counts move toward slot 1's "
+    "227/254 and 208/269, the fix delivered the gain the 12-13 hypothesis "
+    "always intended. If they exist but counts do not move, the gate "
+    "works but the resolution gain does not reproduce tonight (informative "
+    "on its own). If they do NOT exist, something else about this edit or "
+    "tonight's environment blocks the branch and the next slot should "
+    "debug that before trying any other lever on this mechanism. Confirm "
+    "Duplex's categories hold at tonight's slot-1 baseline (beams 4/8, "
+    "windows 13/24, wall_types 5/8) as the no-regression check."
+)
+
 # Extraction parameters (mirror extract.py options)
 PARAMS = {
     "mode": "standard",       # quick | standard | comprehensive
@@ -10784,11 +10891,23 @@ def preprocess(image_path: str) -> str:
         # Cache dir name encodes this policy's parameters (resize, sharpen,
         # autocrop threshold/padding, AND autocontrast cutoff) so a stale PNG
         # produced under a different policy on a prior night can never be
-        # silently reused via the dst.exists() short-circuit below.
+        # silently reused.
+        #
+        # exp-area-bound-split-cache-fix (2026-12-14): the dst.exists()
+        # shortcut used to sit right here, before the image was even opened
+        # and before area_bound (below) was known. Since this cache_dir's
+        # name hasn't changed since the pal256opt suffix (2026-10-31) and
+        # the area-bound split branch below was only added 2026-12-13, any
+        # doc whose plain dst was already cached under this exact name from
+        # before that date -- true for both eval docs -- hit this return
+        # every night since and never reached the area_bound computation at
+        # all, making the split branch unreachable dead code since the day
+        # it was written. Moved below, after area_bound is known: an
+        # edge-bound doc still gets the identical cached file via the
+        # identical check, just a few lines later; an area-bound doc now
+        # reaches its own split-cache check first instead.
         cache_dir = src.parent / f"_preresized_e{MAX_LONG_EDGE}_a{MAX_AREA}_usm1-130-0_acrop-t12-p2_ac1_pal256opt"
         dst = cache_dir / (src.stem + ".png")
-        if dst.exists():
-            return str(dst)
         with Image.open(src) as im:
             rgb = im.convert("RGB")
             w0, h0 = rgb.size
@@ -10888,6 +11007,15 @@ def preprocess(image_path: str) -> str:
                     # preprocess(), whose own outer except already treats
                     # any failure as "return the unprocessed original".
                     pass
+
+            # exp-area-bound-split-cache-fix (2026-12-14): this is the same
+            # dst.exists() shortcut that used to run before the image was
+            # opened (see comment above cache_dir/dst) -- moved here so an
+            # area-bound doc's split branch above gets first look, while an
+            # edge-bound doc (area_bound False, never enters that branch)
+            # still hits this and returns the same cached file it always did.
+            if dst.exists():
+                return str(dst)
 
             if scale < 1.0:
                 rgb = rgb.resize(
