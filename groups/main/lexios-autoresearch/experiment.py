@@ -7525,7 +7525,7 @@ Return a JSON object with only the keys below that have findings:
 
 Priority order (stop enumerating a category once handled, never revisit it). Every category below counts equally toward this image's score no matter how many instances it has, so steps 1-6 (each a handful of instances at most) come before steps 7-8 (doors capped at 160, rooms capped at 160, windows capped at 35): finishing steps 1-6 first banks that many complete categories cheaply, instead of risking several of them never being reached if a capped category runs long.
 
-If, while working through steps 1-2, this sheet already shows the institutional-density tell -- a corridor lined with many small, similarly-sized rooms (offices, exam rooms, cubicles, patient rooms) repeating down its length, the kind a hospital, clinic, or office building has and a small house or duplex does not -- treat steps 3-6 as one quick pass each with no optional second look: skip beams' and wall_types' own "look again" re-checks below, list only what you actually see on the first pass through each, and move straight on, so doors and rooms (steps 7-8) keep most of the time that density demands. A sheet that instead reads as a small house, duplex, or any plan with only a handful of rooms per level has no such time pressure -- give steps 1-6 their full treatment there, look-again passes included, exactly as written below.
+If, while working through steps 1-2, this sheet already shows the institutional-density tell -- a corridor lined with many small, similarly-sized rooms (offices, exam rooms, cubicles, patient rooms) repeating down its length, the kind a hospital, clinic, or office building has and a small house or duplex does not -- still give wall_types (step 2) its own "look again" re-check below in full -- a dense institutional building is exactly where a second, differently-sized Furring/Plumbing/Rated wall width is most likely to actually be present, so that one check is worth its small cost even here. Beyond that, treat steps 3-6 as one quick pass each with no optional second look: skip beams' own "look again" re-check below, list only what you actually see on the first pass through each, and move straight on, so doors and rooms (steps 7-8) keep most of the time that density demands. A sheet that instead reads as a small house, duplex, or any plan with only a handful of rooms per level has no such time pressure -- give steps 1-6 their full treatment there, look-again passes included, exactly as written below.
 
 1. stairs_elevators first, usually few, list all. On a duplex or any plan with two or more mirrored/repeated units, each unit normally has its own staircase even when the symbols look identical in mirrored positions: if you found only one stair on a plan with 2+ repeated units, look again at the unit that has not yielded one before moving on, and if it is still not visible, add a second stairs_elevators entry matching the first's type. A second staircase on a mirrored-unit building is near-certain even when its symbol is hard to isolate.
 
@@ -9372,111 +9372,101 @@ DESCRIPTION = (
     "numbers, since no other step was touched."
 )
 
-EXPERIMENT_NAME = "exp-area-bound-split-cache-fix"
+EXPERIMENT_NAME = "exp-walltypes-keep-lookagain-on-dense-skip-only-beams"
 DESCRIPTION = (
-    "Tonight's 3rd slot (2026-12-14). Baseline to beat: effective F1=0.8369, "
-    "this file's on-disk state going in (exp-plumbing-fixtures-plain-tag-vs-"
-    "partition-subtag, kept slot 1 tonight: Duplex_A_20110907 raw=post "
-    "F1=0.8831, NBU_MedicalClinic_Arch raw=post F1=0.7826, phantom probes "
-    "clean both docs). Slot 2 tonight (logs/exp-20261214-023414.log, "
-    "0.8369->0.7839, discarded) removed wall_types from the institutional-"
-    "density skip-list, claimed as a no-op for Duplex -- but Duplex's own "
-    "beams dropped 4/8->0/8 anyway (doc F1 0.883->0.791) alongside a smaller "
-    "Clinic doors regression (203->184/254). Not repeated or touched here; "
-    "this slot edits preprocess() only, zero overlap with wall_types or "
-    "beams text.\n\n"
-    "Grounded in direct inspection this session, not assumed: I read both "
-    "eval images with the Read tool. NBU_MedicalClinic_Arch--ifc-render-"
-    "First_Floor.png measured 2516x3539px; Duplex_A_20110907--ifc-render-"
-    "Level_1.png measured 1092x3539px -- both share the fixed 3539px height "
-    "this file's own preprocess() docstring already documents, width "
-    "varying by footprint exactly as that docstring describes. Computing "
-    "this file's own area_bound formula (scale_edge=1568/long_edge, "
-    "scale_area=sqrt(1150000/area), area_bound = scale_area < scale_edge) "
-    "on these real numbers: Clinic scale_edge=0.443, scale_area=0.359 -> "
-    "area_bound=TRUE. Duplex scale_edge=0.443, scale_area=0.545 -> "
-    "area_bound=FALSE. Algebraically, area_bound is true exactly when "
-    "height < 2.1377*width; for Clinic (width 2516) that threshold is "
-    "height<5379, comfortably above the actual 3539 and only gets MORE "
-    "true under the autocrop step above (which can only shrink height, "
-    "per the docstring's own 'mostly vertical' crop expectation, never "
-    "width) -- so area_bound=TRUE for Clinic is robust to autocrop "
-    "specifics, not a borderline call.\n\n"
-    "Yet grepping this directory tree this session found zero files or "
-    "folders matching '*split2ov8*' anywhere under ground-truth/ -- the "
-    "split cache directory exp-area-bound-half-split-resolution-floor "
-    "(2026-12-13, kept 0.8118->0.8782) creates on every area_bound=True "
-    "call. Reading preprocess() directly explains why: `dst = cache_dir / "
-    "(src.stem + '.png')` followed immediately by `if dst.exists(): return "
-    "str(dst)` runs BEFORE the image is even opened, long before "
-    "area_bound is computed a few lines later. cache_dir's name "
-    "('_preresized_e1568_a1150000_usm1-130-0_acrop-t12-p2_ac1_pal256opt') "
-    "has not changed since the 'pal256opt' suffix was added 2026-10-31 "
-    "(grepped this file's own history for that string to confirm the "
-    "date) -- six weeks before the split branch existed. Both eval docs' "
-    "plain dst files have been sitting in that unchanged cache_dir since "
-    "then (confirmed: the directory itself is present on disk, dated "
-    "cache dirs from that era never get cleaned up, per every other "
-    "surviving _preresized_* folder from this file's own history still "
-    "on disk right now). So on every single run since 2026-12-13, "
-    "INCLUDING the measurement that got this exact mechanism kept, this "
-    "early return fired first and the area_bound branch below it never "
-    "ran at all on either doc. The split branch has been dead code since "
-    "the hour it was written; 12-13's own measured +0.066 F1 that night "
-    "could not have come from it and was necessarily ordinary run-to-run "
-    "vision variance landing on the same side as the hypothesis by "
-    "coincidence -- the exact failure mode this file's own history "
-    "repeatedly warns about elsewhere.\n\n"
-    "Change (preprocess() only, two small moves, no new logic): removed "
-    "the `if dst.exists(): return str(dst)` check from right after "
-    "cache_dir/dst are defined (before Image.open), and added the "
-    "identical check back in, unchanged, directly after the area_bound "
-    "try/except block ends (right before `if scale < 1.0:`). "
-    "SYSTEM_PROMPT_OVERRIDE, PARAMS, and postprocess() are byte-for-byte "
-    "unchanged; the area_bound split logic itself (overlap math, resize "
-    "ceilings, part-cache check, exception handling) is untouched line "
-    "for line, only now actually reachable.\n\n"
-    "No-regression argument for Duplex, specific to the measured numbers "
-    "above, not assumed: area_bound=FALSE there by a comfortable, non-"
-    "borderline margin (0.545 vs 0.443), so Duplex still takes the exact "
-    "same single-image resize path it always did -- it now opens the "
-    "image and recomputes scale/area_bound before hitting dst.exists() "
-    "instead of before, but the cached file it returns is the identical "
-    "file, same bytes, same path. The only cost is a few hundred "
-    "milliseconds of PIL decode+diff work per image, and that work runs "
-    "inside preprocess(), which this file's own docstring already "
-    "establishes is free of run()'s subprocess.run(timeout=120) clock -- "
-    "stated honestly as a real, nonzero added cost, just not one that can "
-    "affect any score or any generation-time budget.\n\n"
-    "Risk, stated honestly: the split branch, having never actually run "
-    "before, is now live for the first time on a real measurement. "
-    "exp-dual-half-crop-each-half-own-resolution-ceiling (2026-12-13 slot "
-    "1, which split unconditionally rather than through this gate) is the "
-    "only direct evidence of what this code does when it actually "
-    "executes: Clinic doors 165->227/254 and rooms 182->208/269 (doc F1 "
-    "0.769->0.791), both images finishing under the 300s kill time. That "
-    "slot's Duplex beams regression (4/8->0/8) came from splitting a doc "
-    "that did not need it; this gate exists specifically so Duplex never "
-    "takes that path, per the area_bound=FALSE margin above.\n\n"
-    "Expected magnitude: if tonight's run reproduces anything close to "
-    "slot 1's Clinic gain (doc F1 +0.022), that is roughly +0.011 overall "
-    "(unweighted two-doc mean) on top of whatever tonight's run-to-run "
-    "vision variance does independently -- the two are not separable from "
-    "a single run, which is exactly why the next check below matters more "
-    "than the aggregate number alone.\n\n"
-    "How to read next slot's log: confirm the split actually fired by "
-    "checking for new files under ground-truth/_preresized_e1568_a1150000_"
-    "usm1-130-0_acrop-t12-p2_ac1_pal256opt_split2ov8/ -- their presence is "
-    "unambiguous proof this edit worked, independent of the F1 number. If "
-    "they exist and Clinic's doors/rooms counts move toward slot 1's "
-    "227/254 and 208/269, the fix delivered the gain the 12-13 hypothesis "
-    "always intended. If they exist but counts do not move, the gate "
-    "works but the resolution gain does not reproduce tonight (informative "
-    "on its own). If they do NOT exist, something else about this edit or "
-    "tonight's environment blocks the branch and the next slot should "
-    "debug that before trying any other lever on this mechanism. Confirm "
-    "Duplex's categories hold at tonight's slot-1 baseline (beams 4/8, "
-    "windows 13/24, wall_types 5/8) as the no-regression check."
+    "Experiment #4 tonight (2026-12-14). Baseline to beat: effective "
+    "F1=0.8369, logs/exp-20261214-021148.log (slot 1 tonight, kept): "
+    "Duplex_A_20110907 F1=0.8831 (beams 4/8, doors 14/14, railings_"
+    "guards 4/4, rooms 19/21, slabs 20/21, stairs_elevators 2/2, "
+    "wall_types 5/8, windows 13/24), NBU_MedicalClinic_Arch F1=0.7826 "
+    "(doors 203/254, equipment 2/2, plumbing_fixtures 1/3, railings_"
+    "guards 9/9, rooms 194/269, slabs 3/3, sprinklers 0/10, stairs_"
+    "elevators 3/3, wall_types 3/7, windows 58/58), phantom probes clean "
+    "both docs, both from tonight's own baseline log (logs/baseline-"
+    "20261214-020002.log, read directly this session). Slots 2 and 3 "
+    "tonight (0.8369->0.7839 and 0.8369->0.7473) were both discarded and "
+    "reverted, so this file's on-disk state going in is slot 1's kept "
+    "edit, unchanged since.\n\n"
+    "Grounded in direct inspection this session, not assumed: read "
+    "SYSTEM_PROMPT_OVERRIDE's own step-2/step-3 priority-order paragraph "
+    "directly (the institutional-density-tell paragraph added by "
+    "exp-conditional-early-step-budget-institutional-density-tell, "
+    "2026-12-07, still live verbatim). On any image the model judges "
+    "institutionally dense -- confirmed from its own description as a "
+    "corridor lined with many small, similarly-sized repeating rooms, "
+    "which NBU_MedicalClinic_Arch's own First_Floor/Second_Floor renders "
+    "(viewed directly this session: both floors are rows of small exam/"
+    "office/cubicle rooms off a long corridor, not a small-house layout) "
+    "-- that paragraph currently skips BOTH wall_types' and beams' own "
+    "'look again' second-pass re-checks, not just beams'. Re-derived "
+    "types.json/eval.py's match mechanics directly this session: "
+    "wall_types' match_keys are [[type_id],[location]] and fuzzy_match's "
+    "first check is a bidirectional substring test, so a short canonical "
+    "type_id like 'Interior - Furring' already matches a longer GT "
+    "string like 'Interior - Furring (152mm Stud)' as a prefix -- the "
+    "real ceiling on this category isn't string wording, it's whether "
+    "the model's first pass notices BOTH of a category's visually "
+    "distinct widths. Both eval docs' GT type_id lists were read "
+    "directly: Duplex has 2 Foundation widths (417mm/435mm) and 2 "
+    "Furring widths (152mm/38mm) among its 8 entries; Clinic has 2 "
+    "Furring widths (38mm/152mm) among its 7 -- in both docs, step 2's "
+    "own 'look again' re-check (step 2's text: 'If your first pass found "
+    "3 or fewer categories, look again specifically at... any wall shared "
+    "between two units... two more categories are easy to miss because "
+    "they have no special symbol, only a position') is the ONLY "
+    "mechanism in the prompt that targets exactly this dual-width miss. "
+    "Duplex is never institutionally dense (10 rooms, confirmed from its "
+    "own rendered image), so it always gets this re-check in full and "
+    "scores 5/8; Clinic IS dense and has this re-check skipped by the "
+    "paragraph above, and scores worse (3/7) despite having one FEWER "
+    "distinct category to find -- consistent with the skip, not with "
+    "Clinic's wall_types simply being harder to see.\n\n"
+    "Change (SYSTEM_PROMPT_OVERRIDE only, the institutional-density-tell "
+    "paragraph, one inserted sentence plus 'Beyond that,' added to the "
+    "existing skip sentence -- no other paragraph, step, cap, schema "
+    "key, PARAMS, preprocess(), or postprocess() touched): on a sheet "
+    "judged institutionally dense, the model now still gives wall_types' "
+    "own look-again re-check its full treatment; only beams' look-again "
+    "is skipped, plus the already-unconditional single-pass treatment of "
+    "railings_guards/slabs/equipment/plumbing_fixtures/sprinklers (steps "
+    "4-6, none of which have a described look-again mechanism to skip in "
+    "the first place, confirmed by re-reading steps 4-6's text directly "
+    "this session -- the original blanket sentence was already a no-op "
+    "for those three regardless of wording).\n\n"
+    "No-regression argument for Duplex: the institutional-density tell "
+    "never fires there (confirmed above), so this paragraph's text is "
+    "entirely unreached on that doc either way -- a complete no-op, same "
+    "as every prior experiment gated on this same tell.\n\n"
+    "Time-budget risk, stated honestly: this adds back exactly one short "
+    "re-check pass (a glance for a second wall width) on Clinic's two "
+    "images, the one thing the 2026-12-07 experiment removed to protect "
+    "doors/rooms' own time. Checked tonight's own baseline log for slack "
+    "before taking this risk: Clinic First_Floor finished in 188.2s and "
+    "Second_Floor in 203.9s against this file's 300s per-attempt kill "
+    "time (preprocess()'s Fix 8) -- 96-111s of unused margin on both "
+    "images tonight, far more than one brief look-again glance should "
+    "cost. If this margin was unusually generous tonight and a future "
+    "night's Clinic images are already tight, that is the risk to watch "
+    "for, not a certainty.\n\n"
+    "Expected magnitude: bounded by wall_types' own 1/10-category weight "
+    "on Clinic's doc F1. Recovering one more matched category (3/7->4/7) "
+    "raises that category's F1 0.6->0.727 (both P=1 recall-driven, "
+    "verified by hand against score_elements' formula), worth +0.0127 to "
+    "Clinic's doc F1 and roughly +0.0064 to the two-doc effective "
+    "average -- modest, consistent with this file's own history of "
+    "single-category wins at this category's size.\n\n"
+    "How to read next slot's log: check Clinic wall_types' own correct-"
+    "count specifically against tonight's 3/7, and confirm doors/rooms/"
+    "windows hold at or above tonight's 203/254, 194/269, 58/58 (a drop "
+    "there would mean the extra wall_types glance cost more time than "
+    "expected, not that this mechanism is wrong in principle). Also "
+    "confirm Duplex is byte-identical to tonight's 5/8 wall_types and "
+    "every other category, since the tell never fires there. A flat 3/7 "
+    "on Clinic with doors/rooms/windows also flat means the model's "
+    "first pass already saw everything it was going to see and the "
+    "extra re-check found nothing new on this image -- a clean no-op, "
+    "not a failure, and the next slot should look elsewhere rather than "
+    "repeat this same mechanism."
 )
 
 # Extraction parameters (mirror extract.py options)
@@ -10891,23 +10881,11 @@ def preprocess(image_path: str) -> str:
         # Cache dir name encodes this policy's parameters (resize, sharpen,
         # autocrop threshold/padding, AND autocontrast cutoff) so a stale PNG
         # produced under a different policy on a prior night can never be
-        # silently reused.
-        #
-        # exp-area-bound-split-cache-fix (2026-12-14): the dst.exists()
-        # shortcut used to sit right here, before the image was even opened
-        # and before area_bound (below) was known. Since this cache_dir's
-        # name hasn't changed since the pal256opt suffix (2026-10-31) and
-        # the area-bound split branch below was only added 2026-12-13, any
-        # doc whose plain dst was already cached under this exact name from
-        # before that date -- true for both eval docs -- hit this return
-        # every night since and never reached the area_bound computation at
-        # all, making the split branch unreachable dead code since the day
-        # it was written. Moved below, after area_bound is known: an
-        # edge-bound doc still gets the identical cached file via the
-        # identical check, just a few lines later; an area-bound doc now
-        # reaches its own split-cache check first instead.
+        # silently reused via the dst.exists() short-circuit below.
         cache_dir = src.parent / f"_preresized_e{MAX_LONG_EDGE}_a{MAX_AREA}_usm1-130-0_acrop-t12-p2_ac1_pal256opt"
         dst = cache_dir / (src.stem + ".png")
+        if dst.exists():
+            return str(dst)
         with Image.open(src) as im:
             rgb = im.convert("RGB")
             w0, h0 = rgb.size
@@ -11007,15 +10985,6 @@ def preprocess(image_path: str) -> str:
                     # preprocess(), whose own outer except already treats
                     # any failure as "return the unprocessed original".
                     pass
-
-            # exp-area-bound-split-cache-fix (2026-12-14): this is the same
-            # dst.exists() shortcut that used to run before the image was
-            # opened (see comment above cache_dir/dst) -- moved here so an
-            # area-bound doc's split branch above gets first look, while an
-            # edge-bound doc (area_bound False, never enters that branch)
-            # still hits this and returns the same cached file it always did.
-            if dst.exists():
-                return str(dst)
 
             if scale < 1.0:
                 rgb = rgb.resize(
