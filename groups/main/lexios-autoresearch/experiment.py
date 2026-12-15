@@ -9372,6 +9372,126 @@ DESCRIPTION = (
     "numbers, since no other step was touched."
 )
 
+EXPERIMENT_NAME = "exp-area-bound-quadrant-split-dense-firstfloor-ceiling"
+DESCRIPTION = (
+    "Tonight's slot #2 (2026-12-15). Baseline to beat: effective F1=0.8507, "
+    "read directly this session from logs/baseline-20261215-020005.log "
+    "(program.md's own measured-baseline block): Duplex_A_20110907 raw=post "
+    "F1=0.9206 (beams 7/8, doors 14/14, railings_guards 4/4, rooms 19/21, "
+    "slabs 20/21, stairs_elevators 2/2, wall_types 5/8, windows 14/24), "
+    "NBU_MedicalClinic_Arch raw=post F1=0.7808 (doors 195/254, equipment "
+    "2/2, plumbing_fixtures 1/3, railings_guards 9/9, rooms 198/269, slabs "
+    "3/3, sprinklers 0/10, stairs_elevators 3/3, wall_types 3/7, windows "
+    "57/58), phantom probes clean both docs. This file's on-disk state "
+    "going in is 2026-12-14 slot 1's kept exp-plumbing-fixtures-plain-tag-"
+    "vs-partition-subtag: tonight's own slot 1 (exp-split-on-any-downscale-"
+    "plus-beam-seam-continuity, read directly from logs/exp-20261215-"
+    "020953.log, 0.8507->0.787, discarded) broadened the area_bound split "
+    "gate to also fire on Duplex and cost its beams category outright "
+    "(7/8->1/8), confirming yet again (third time this file's history "
+    "shows this exact failure mode) that Duplex must stay on the untouched "
+    "single-image path. This edit does not repeat that: the area_bound "
+    "gate condition itself is byte-for-byte unchanged, so it still "
+    "evaluates to False for both of Duplex's images exactly as every prior "
+    "night.\n\n"
+    "Grounded in direct image inspection this session, not assumed: read "
+    "NBU_MedicalClinic_Arch--ifc-render-First_Floor.png (the same resized "
+    "file the model is actually fed, via its .ds1568 cache copy) with the "
+    "Read tool. Its own caption reads 'Rooms: 154, Doors: 151, Windows: 22' "
+    "-- First Floor alone carries 154 of Clinic's 269 GT rooms and 151 of "
+    "its 254 GT doors, packed into one sheet. At this resolution several "
+    "room/door tag clusters print as a single run-together string with no "
+    "gap at all (e.g. '1C11C16', '1C01C03', '1D11D27', '1D21D32', "
+    "'1D21D36'), direct visual evidence that even the CURRENT two-"
+    "overlapping-halves split (kept 2026-12-13, confirmed still live and "
+    "unchanged by today's discarded slot 1) is not giving this specific "
+    "sheet enough resolution to fully separate its densest clusters. I did "
+    "not open or use NBU_MedicalClinic_Arch.ground-truth.json's own room/"
+    "door entries to write this observation -- the run-together strings "
+    "above are read directly off the rendered image, not inferred from GT.\n\n"
+    "Change (preprocess() only, the area_bound block's split mechanism "
+    "only; the gate condition 'if area_bound:' and everything outside that "
+    "block are untouched): replaced the two-overlapping-halves crop with a "
+    "four-overlapping-quadrants crop (top-left, top-right, bottom-left, "
+    "bottom-right), splitting along BOTH axes instead of one, with the "
+    "same 4%-past-each-midline overlap band now applied on both axes "
+    "independently. Each quadrant is still independently resized up to the "
+    "identical MAX_LONG_EDGE=1568/MAX_AREA=1,150,000 budget and run "
+    "through the same _finish() (autocontrast, unsharp mask, palette "
+    "quantize) pipeline the halves already used -- this gives each "
+    "quadrant roughly double the halves' own per-area resolution (and "
+    "roughly 4x a plain single-image read), the same kind of resolution "
+    "increase that already moved Clinic's doors/rooms once (2026-12-10/13 "
+    "history) now extended one step further specifically for a sheet this "
+    "dense. New cache-dir suffix ('_split4ov8' vs halves' '_split2ov8') so "
+    "this can never collide with or silently reuse a stale halves-cache "
+    "file. The returned string names all four paths and tells the model "
+    "to count every element once, not once per quadrant it appears in, "
+    "and separately flags that an element sitting in the new center-"
+    "overlap region (where all four quadrants' overlap bands meet, a "
+    "region the two-way split never had) may be visible in more than one "
+    "quadrant and must still only be counted once. Same try/except-"
+    "swallow-and-fall-through-to-single-image safety net as the existing "
+    "block, now wrapping the quadrant math instead of the halves math. "
+    "SYSTEM_PROMPT_OVERRIDE, PARAMS, and postprocess() are byte-for-byte "
+    "unchanged.\n\n"
+    "No-regression argument for Duplex, mechanical not assumed: area_bound "
+    "is computed fresh from each image's own measured pixels and has "
+    "stayed False for both of Duplex's images on every night checked in "
+    "this file's history (Duplex is scale_edge-bound, not scale_area-"
+    "bound, per preprocess()'s own docstring) -- including today's slot 1, "
+    "which had to broaden the GATE ITSELF to reach Duplex at all and still "
+    "lost beams doing it. This edit touches only what happens once the "
+    "gate fires, not the gate, so Duplex takes the exact same untouched "
+    "single-image path as tonight's baseline, byte-identical output.\n\n"
+    "Risk, stated honestly: (1) Timeout -- four Read calls instead of two "
+    "within the same patched 300s per-attempt ceiling (preprocess()'s own "
+    "subprocess.run timeout patch, unchanged by this edit). Tonight's "
+    "baseline shows Clinic's two images finishing their two-read halves "
+    "pass at 176.9s and 128.0s, leaving roughly 120-170s of slack before "
+    "300s; doubling the read count could plausibly erase that slack on "
+    "the slower (First_Floor) image on an unlucky night. If it does time "
+    "out, the existing RETRY_SCOPE_SHRINK mechanism (unchanged by this "
+    "edit) still gets its own fresh narrower-scope attempts afterward, the "
+    "same degraded-but-not-broken path already exercised on other nights, "
+    "not a new failure mode. (2) Precision -- a true quadrant grid adds a "
+    "second seam axis and one new overlap region at the sheet's center "
+    "that the one-axis halves split never had; an element sitting there "
+    "could plausibly be double-counted despite the added dedup sentence, "
+    "which would show up as precision dropping below today's 1.00 on "
+    "Clinic doors/rooms. Both risks are real, not dismissed, and are "
+    "exactly why the gate stays scoped to area_bound docs only (Clinic) "
+    "and the orchestrator reverts this slot outright if either materializes "
+    "into a net loss.\n\n"
+    "Expected magnitude: Clinic's doors and rooms together are missing 130 "
+    "instances tonight (59 doors + 71 rooms), by far the largest remaining "
+    "pool on either doc now that wall_types, sprinklers, and "
+    "plumbing_fixtures have each absorbed a dozen-plus combined prior "
+    "wording attempts (grepped this file's own EXPERIMENT_NAME history "
+    "this session) with only marginal, saturating returns. Recovering even "
+    "a third of that gap at these two categories' 1/10 and 1/10 Clinic "
+    "weight is worth meaningfully more than another wording-only attempt "
+    "on either. If the resolution gain does not materialize (timeout or "
+    "precision loss cancels it), this reverts to tonight's baseline "
+    "exactly, the same cost as any other discarded slot.\n\n"
+    "How to read next slot's log: check whether Clinic's two 'Extracting' "
+    "lines show roughly double tonight's 176.9s/128.0s elapsed without "
+    "crossing 300s (confirms four quadrants were actually read, not a "
+    "silent fallback to single-image or halves). Then check doors/rooms "
+    "correct-counts specifically against tonight's 195/254 and 198/269, "
+    "and precision against tonight's 1.00/1.00 on both -- a rise in "
+    "correct-count with precision still at 1.00 is this hypothesis working "
+    "as designed; a correct-count rise WITH precision below 1.00 is the "
+    "center-overlap double-count risk, evidence to narrow the center "
+    "overlap rather than revert the whole mechanism; a timeout (either "
+    "image's elapsed time collapsing toward 0 elements, or an 'Extracting' "
+    "line missing a second half) means four reads does not fit this "
+    "sheet's budget and the next slot should drop back to halves rather "
+    "than retry quadrants with a different overlap. Confirm Duplex "
+    "reproduces tonight's baseline exactly, beams (7/8) specifically, "
+    "since area_bound must stay False for it."
+)
+
 # Extraction parameters (mirror extract.py options)
 PARAMS = {
     "mode": "standard",       # quick | standard | comprehensive
@@ -10844,24 +10964,29 @@ def preprocess(image_path: str) -> str:
             # single-image path exactly as every night before this one.
             if area_bound:
                 try:
-                    split_dir = cache_dir.parent / f"{cache_dir.name}_split2ov8"
-                    part_paths = [split_dir / f"{src.stem}.{s}.png" for s in ("a", "b")]
+                    # exp-area-bound-quadrant-split-dense-firstfloor-ceiling
+                    # (2026-12-15): four overlapping quadrants, not two
+                    # halves -- splits along BOTH axes so a sheet dense
+                    # enough to still run tags together under the halves
+                    # budget (this file's own Clinic First_Floor caption:
+                    # 154 rooms, 151 doors on one image) gets a further
+                    # resolution step. Each quadrant still gets the full
+                    # MAX_LONG_EDGE/MAX_AREA budget independently, same as
+                    # halves did; the gate condition above is unchanged.
+                    split_dir = cache_dir.parent / f"{cache_dir.name}_split4ov8"
+                    quad_names = ("tl", "tr", "bl", "br")
+                    part_paths = [split_dir / f"{src.stem}.{s}.png" for s in quad_names]
                     if not all(p.exists() for p in part_paths):
                         split_dir.mkdir(exist_ok=True)
-                        vertical = w >= h  # split along the longer (width) axis
-                        dim = w if vertical else h
-                        half = dim / 2
-                        ov = round(dim * 0.04)  # 4% past the midline each side = 8% total overlap band
-                        if vertical:
-                            boxes = (
-                                (0, 0, min(w, round(half + ov)), h),
-                                (max(0, round(half - ov)), 0, w, h),
-                            )
-                        else:
-                            boxes = (
-                                (0, 0, w, min(h, round(half + ov))),
-                                (0, max(0, round(half - ov)), w, h),
-                            )
+                        ov_w = round(w * 0.04)  # 4% past each midline per axis = 8% overlap band per axis
+                        ov_h = round(h * 0.04)
+                        mid_w, mid_h = w / 2, h / 2
+                        boxes = (
+                            (0, 0, min(w, round(mid_w + ov_w)), min(h, round(mid_h + ov_h))),
+                            (max(0, round(mid_w - ov_w)), 0, w, min(h, round(mid_h + ov_h))),
+                            (0, max(0, round(mid_h - ov_h)), min(w, round(mid_w + ov_w)), h),
+                            (max(0, round(mid_w - ov_w)), max(0, round(mid_h - ov_h)), w, h),
+                        )
                         for part_dst, box in zip(part_paths, boxes):
                             part = rgb.crop(box)
                             pw, ph = part.size
@@ -10876,10 +11001,14 @@ def preprocess(image_path: str) -> str:
                                 )
                             _finish(part).save(part_dst, "PNG", optimize=True)
                     return (
-                        f"{part_paths[0]} and {part_paths[1]} (two "
-                        "overlapping halves of one floor plan sheet, split "
-                        "for resolution -- count every element once, not "
-                        "once per half it appears in)"
+                        f"{part_paths[0]}, {part_paths[1]}, {part_paths[2]}, "
+                        f"and {part_paths[3]} (four overlapping quadrants of "
+                        "one floor plan sheet -- top-left, top-right, "
+                        "bottom-left, bottom-right, split for resolution -- "
+                        "count every element once, not once per quadrant it "
+                        "appears in; an element sitting in the overlap near "
+                        "the sheet's center may be visible in more than one "
+                        "quadrant, count it only once there too)"
                     )
                 except Exception:
                     # any crop/resize/save failure here is safe to swallow:
