@@ -10168,6 +10168,35 @@ def preprocess(image_path: str) -> str:
     losing more relative resolution than a narrow one. Every other sheet
     takes the single-image path unchanged. See DESCRIPTION for the full
     trace against tonight's slot 1 (unconditional split, discarded).
+
+    exp-split-on-any-downscale-plus-beam-seam-continuity (2026-12-15,
+    experiment #1 tonight): the gate above (area_bound only) was damage
+    control after 2026-12-13 slot 1's unconditional split cost
+    Duplex_A_20110907 its entire beams category (4/8->0/8) while every
+    other Duplex category held flat or rose slightly (windows 13->14/24)
+    and Clinic gained real recall (doors 165->227/254, rooms 182->208/269)
+    -- read directly from that slot's own numbers in DESCRIPTION. Both of
+    Duplex's images are edge-bound, not area-bound (this eval set's images
+    share one fixed 3539px long edge per this function's own docstring
+    above, and Duplex's narrower footprint never pushes area past
+    MAX_AREA once edge-scaled) -- so area_bound, as a gate, excludes
+    Duplex today not because splitting can't help it, but only because it
+    happens to separate "the doc that broke" from "the doc that didn't."
+    Replaces that proxy with the real condition splitting is meant to
+    answer: any sheet actually losing resolution to the shared budget
+    (scale < 1.0, true for every image in this set, area- or edge-bound
+    alike) benefits from two independently-rescaled halves instead of
+    one shared budget. Clinic's own behavior is unchanged (it already
+    satisfied the old gate, so it satisfies this one identically -- same
+    split, same cache, same images). Duplex now reaches the same split
+    path for the first time since 2026-12-13 slot 1, so the one isolated
+    failure mode from that slot is addressed directly, not re-risked
+    blind: the two-halves message below now tells the model a gray beam
+    line reaching a crop's outer edge without visibly ending at a wall is
+    the same line continuing past this half, not an incomplete one to
+    discard -- see DESCRIPTION for the full reasoning and why this is a
+    clarification of what the model already sees, never an invented
+    element.
     """
     import subprocess as _sp
     if not hasattr(_sp, "_claude_arg_fix_applied"):
@@ -10820,7 +10849,6 @@ def preprocess(image_path: str) -> str:
             scale_edge = min(1.0, MAX_LONG_EDGE / long_edge) if long_edge > MAX_LONG_EDGE else 1.0
             scale_area = min(1.0, (MAX_AREA / area) ** 0.5) if area > MAX_AREA else 1.0
             scale = min(scale_edge, scale_area)
-            area_bound = scale_area < scale_edge
 
             def _finish(img):
                 img = ImageOps.autocontrast(img, cutoff=1)
@@ -10834,15 +10862,21 @@ def preprocess(image_path: str) -> str:
 
             # exp-area-bound-half-split-resolution-floor (2026-12-13): only
             # fires when the AREA cap, not the long-edge cap, is what forces
-            # this image smaller (scale_area < scale_edge) -- that only
-            # happens when width is close enough to the long edge that
-            # total pixel count, not one dimension, binds, i.e. a wide/
-            # dense sheet losing more relative resolution than a narrow
-            # one under the single-image budget below. Gated on this
+            # this image smaller -- that only happens when width is close
+            # enough to the long edge that total pixel count, not one
+            # dimension, binds, i.e. a wide/dense sheet losing more relative
+            # resolution than a narrow one under the single-image budget
+            # below.
+            # exp-split-on-any-downscale-plus-beam-seam-continuity
+            # (2026-12-15): broadened from that area-only proxy to any
+            # sheet actually being downscaled (scale < 1.0) -- splitting
+            # recovers resolution regardless of which cap forced the
+            # shrink, and this eval set's shared fixed 3539px long edge
+            # means every doc here scales down some amount. Gated on this
             # image's own measured geometry, not a doc name or GT lookup,
-            # so a narrow sheet (edge-bound) takes the untouched
-            # single-image path exactly as every night before this one.
-            if area_bound:
+            # so a sheet needing no downscale at all (scale >= 1.0, already
+            # returned above) takes the untouched single-image path.
+            if scale < 1.0:
                 try:
                     split_dir = cache_dir.parent / f"{cache_dir.name}_split2ov8"
                     part_paths = [split_dir / f"{src.stem}.{s}.png" for s in ("a", "b")]
@@ -10879,7 +10913,15 @@ def preprocess(image_path: str) -> str:
                         f"{part_paths[0]} and {part_paths[1]} (two "
                         "overlapping halves of one floor plan sheet, split "
                         "for resolution -- count every element once, not "
-                        "once per half it appears in)"
+                        "once per half it appears in. A thin gray beam "
+                        "line (step 3) that reaches an outer edge of one "
+                        "half without visibly ending at a wall or room "
+                        "boundary is the same continuous line carrying on "
+                        "into the other half, not an incomplete or "
+                        "ambiguous one -- still log it as a beam at every "
+                        "room in THIS half it visibly passes through, the "
+                        "same as any beam line that stays fully inside one "
+                        "half.)"
                     )
                 except Exception:
                     # any crop/resize/save failure here is safe to swallow:
