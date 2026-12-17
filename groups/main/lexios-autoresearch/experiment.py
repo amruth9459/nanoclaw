@@ -9477,127 +9477,6 @@ DESCRIPTION = (
     "change can impose even on a no-op category outcome."
 )
 
-EXPERIMENT_NAME = "exp-truecolor-restore-mep-gray-cue"
-DESCRIPTION = (
-    "Experiment #4 tonight (2026-12-17). Baseline to beat: effective "
-    "F1=0.8562, slot 3's kept exp-adaptive-dpi-first-time-on, read "
-    "directly this session from logs/exp-20261217-030549.log: "
-    "Duplex_A_20110907 F1=0.875 (beams 4/8, doors 14/14, railings_guards "
-    "4/4, rooms 19/21, slabs 20/21, stairs_elevators 2/2, wall_types "
-    "4/8, windows 14/24), NBU_MedicalClinic_Arch F1=0.838 (doors "
-    "224/254, equipment 2/2, plumbing_fixtures 3/3, railings_guards 9/9, "
-    "rooms 195/269, slabs 3/3, sprinklers 0/10, stairs_elevators 3/3, "
-    "wall_types 3/7, windows 58/58), phantom probes clean both docs.\n\n"
-    "Correction to slot 3's own premise, checked directly this session "
-    "before writing tonight's hypothesis (not assumed from its "
-    "DESCRIPTION): grepped this whole file for every executable "
-    "reference to PARAMS (not inside a DESCRIPTION string) and read "
-    "run() end to end. run() never imports extract.py's pipeline at "
-    "all -- its only lexios import is 'from lexios.eval import "
-    "score_elements, get_match_keys' (scoring only) -- and PARAMS is "
-    "never read anywhere in run() or anywhere else in this file outside "
-    "DESCRIPTION prose. 'targeted_reextract' and 'extract_with_retry' "
-    "appear nowhere in this file except inside slot 3's own DESCRIPTION "
-    "text. This matches a finding this same file already recorded on "
-    "2026-09-01 ('PARAMS is dead code ... nothing ever reads "
-    "PARAMS[\'mode\']/[\'ensemble\']/etc.') and re-confirms it still "
-    "holds for adaptive_dpi today: flipping PARAMS[\'adaptive_dpi\'] "
-    "cannot have changed what run() actually sent to the model, so "
-    "slot 3's 0.8218->0.8562 jump is ordinary run-to-run LLM sampling "
-    "variance (the same scale of swing this file's history shows "
-    "repeatedly, e.g. Clinic doors 150/254 in tonight's own baseline "
-    "vs 224/254 in slot 3's run, a 74-instance swing with no code "
-    "change that touches doors), not evidence for the adaptive-DPI "
-    "mechanism. Recording this so a future slot does not re-cite slot "
-    "3 as a validated resolution-ceiling finding, and does not spend a "
-    "slot re-flipping a PARAMS key expecting a different result. Not "
-    "reverting PARAMS[\'adaptive_dpi\'] this slot: it is inert either "
-    "way, and changing a dead value is not an isolated, testable "
-    "hypothesis -- leaving it exactly as slot 3 left it, untouched, so "
-    "this slot's own change stays attributable to one real variable.\n\n"
-    "Tonight's actual, isolated change is in preprocess() only -- "
-    "SYSTEM_PROMPT_OVERRIDE, PARAMS, and postprocess() are byte-for-byte "
-    "unchanged. Removed the 256-color adaptive-palette quantization "
-    "step inside the shared _finish() helper (added "
-    "2026-10-31 as exp-png-palette-quantize-cut-payload-bytes-clinic-"
-    "timeout, specifically to cut on-disk payload bytes against that "
-    "night's 630.1s/0-element triple-timeout on Clinic First_Floor); "
-    "_finish() now returns the autocontrast+sharpen result as full RGB "
-    "instead of converting it to Image.ADAPTIVE/256 colors before save. "
-    "Checked directly this session, not assumed: no log read tonight or "
-    "in slot 3 shows a single-attempt timeout on any doc (tonight's "
-    "slowest, Clinic Second_Floor, finished in 474.5s total across "
-    "retries, under its own per-attempt 300s kill each time), and the "
-    "2026-12-13 half-split mechanism (still live, gated on area_bound, "
-    "unchanged by this edit since it calls this same _finish() helper) "
-    "already shrinks Clinic's per-call image area versus the single "
-    "full-sheet image the 2026-10-31 fix was tuned against -- the byte-"
-    "count pressure that justified quantization is lower today than "
-    "when it was added, on the one doc it targeted.\n\n"
-    "Rationale for why this is plausibly load-bearing, not just a safe "
-    "no-op reversal: SYSTEM_PROMPT_OVERRIDE steps 2 and 3 (read directly "
-    "this session) tell the model to distinguish a structural beam from "
-    "interior-furring/plumbing walls by a specific, narrow gray "
-    "'Other/MEP' line color against black wall linework and white "
-    "background -- exactly the kind of low-population, subtle color a "
-    "256-color ADAPTIVE palette (built from each image's own dominant "
-    "colors, mostly black linework and white background on a sheet "
-    "like this) is most likely to merge into a neighboring black, "
-    "white, or unrelated gray bucket, especially applied AFTER the "
-    "existing autocontrast(cutoff=1) stage that already pushes pixel "
-    "values toward the 0/255 rails. Duplex beams (2-4/8 across every "
-    "log read this session) and wall_types (3-4/8) are this file's own "
-    "most persistently low categories -- beams named in 6+ separate "
-    "SYSTEM_PROMPT_OVERRIDE wording slots, wall_types in 8+ (grepped "
-    "this session), none producing durable improvement -- the same "
-    "signature this file's history already used to correctly diagnose "
-    "the autocrop/sharpen/autocontrast fixes as image problems rather "
-    "than wording problems, applied here to the one preprocessing step "
-    "that specifically destroys color information instead of only "
-    "geometry or sharpness.\n\n"
-    "Isolation and no-op/collision check: _finish() is the single shared "
-    "helper for both the half-split code path (2026-12-13, Clinic-only, "
-    "area_bound-gated) and the single-image path every other doc uses, "
-    "so this change applies uniformly through both without adding a "
-    "second, diverging implementation. Cache dir suffix changed from "
-    "'..._pal256opt' to '..._truecolor' (the split_dir name derives from "
-    "cache_dir.name, so it picks up the new suffix automatically) so a "
-    "stale 256-color PNG or split-half cached under any prior night's "
-    "policy can never be silently served through the dst.exists()/"
-    "part_paths.exists() cache-hit checks -- the same discipline every "
-    "prior preprocess() edit in this file's history has followed. No "
-    "resize dimension, crop threshold, sharpen radius, autocontrast "
-    "cutoff, split geometry, or overlap margin is touched.\n\n"
-    "Risk, stated honestly: full RGB PNGs are larger on disk than the "
-    "256-color versions they replace -- the exact metric 2026-10-31's "
-    "fix was tuned to shrink -- so if the CLI's own file-read/re-encode "
-    "cost inside the timed window is sensitive to raw bytes rather than "
-    "pixel dimensions, this could reintroduce some of the risk that fix "
-    "removed, on the same slowest image (Clinic Second_Floor) it "
-    "targeted. This is a real, not-fully-ruled-out risk given no shell "
-    "to measure file sizes directly this session; it is weighed against "
-    "the fact that no single-attempt timeout appears in any of tonight's "
-    "three logs or slot 3's log, and the 300s-per-attempt budget plus "
-    "the half-split area reduction are both strictly more slack than "
-    "the regime that originally forced the quantization fix.\n\n"
-    "How to read next slot's log: check Duplex beams and wall_types "
-    "correct-counts specifically against tonight's baseline-to-beat "
-    "numbers above (beams 4/8, wall_types 4/8) and this file's own "
-    "documented low-water marks (beams as low as 2/8, wall_types as low "
-    "as 3/8 in other recent logs) -- but read at least two nights before "
-    "concluding anything, since the PARAMS correction above is direct "
-    "proof this file's own run-to-run variance is large enough to "
-    "produce a swing this size on its own. A rise that holds across "
-    "multiple nights supports the color-fidelity hypothesis; no movement "
-    "means the gray-cue distinction was never the bottleneck and the "
-    "2026-10-31 quantization step should be restored rather than left "
-    "removed by default. Also watch every doc's per-image elapsed time, "
-    "especially Clinic Second_Floor, for any return of a 300s+ timeout "
-    "signature -- that would be the quantization revert's own risk "
-    "materializing, distinct from and not a rebuttal of the color "
-    "hypothesis above."
-)
-
 # Extraction parameters (mirror extract.py options)
 PARAMS = {
     "mode": "standard",       # quick | standard | comprehensive
@@ -10394,17 +10273,6 @@ def preprocess(image_path: str) -> str:
     losing more relative resolution than a narrow one. Every other sheet
     takes the single-image path unchanged. See DESCRIPTION for the full
     trace against tonight's slot 1 (unconditional split, discarded).
-
-    exp-truecolor-restore-mep-gray-cue (2026-12-17, experiment #4
-    tonight): the shared _finish() helper (used by both the single-image
-    and half-split paths above) no longer quantizes to a 256-color
-    adaptive palette before save -- it now returns the autocontrast+
-    sharpen result as full RGB. The 2026-10-31 quantization fix (still
-    named below, now superseded) was tuned to cut on-disk payload bytes
-    against a timeout; see DESCRIPTION for why that trade looks stale
-    tonight and for the color-fidelity rationale this targets instead.
-    Cache dir suffix changed '..._pal256opt' -> '..._truecolor' so no
-    stale quantized PNG is ever served from a prior night's cache.
     """
     import subprocess as _sp
     if not hasattr(_sp, "_claude_arg_fix_applied"):
@@ -11022,7 +10890,7 @@ def preprocess(image_path: str) -> str:
         # autocrop threshold/padding, AND autocontrast cutoff) so a stale PNG
         # produced under a different policy on a prior night can never be
         # silently reused via the dst.exists() short-circuit below.
-        cache_dir = src.parent / f"_preresized_e{MAX_LONG_EDGE}_a{MAX_AREA}_usm1-130-0_acrop-t12-p2_ac1_truecolor"
+        cache_dir = src.parent / f"_preresized_e{MAX_LONG_EDGE}_a{MAX_AREA}_usm1-130-0_acrop-t12-p2_ac1_pal256opt"
         dst = cache_dir / (src.stem + ".png")
         if dst.exists():
             return str(dst)
@@ -11064,13 +10932,7 @@ def preprocess(image_path: str) -> str:
                 img = img.filter(
                     ImageFilter.UnsharpMask(radius=1, percent=130, threshold=0)
                 )
-                # exp-truecolor-restore-mep-gray-cue (2026-12-17): no longer
-                # quantizing to a 256-color adaptive palette here -- see
-                # DESCRIPTION. Full RGB preserves the narrow gray "Other/MEP"
-                # shade SYSTEM_PROMPT_OVERRIDE's beams/wall_types steps rely
-                # on, which an adaptive palette built from the sheet's
-                # dominant black/white colors is prone to merging away.
-                return img
+                return img.convert("P", palette=Image.ADAPTIVE, colors=256)
 
             if scale >= 1.0 and (w, h) == (w0, h0):
                 return image_path
