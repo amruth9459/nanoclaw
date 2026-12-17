@@ -611,3 +611,4 @@ exp83-fix-exp72-80-regressions-76-docs	2026-04-24	1.0000	76	0.00	Apply all missi
 2026-12-16T08:05:33Z	exp-20261216-024000	Tonight's 2nd slot (2026-12-16). Baseline to beat: effective	0.8387	0.8396	0.0	kept-uncommitted
 2026-12-16T08:34:51Z	exp-20261216-030533	Tonight's 3rd slot (2026-12-16). Baseline to beat: 0.8396, t	0.8396	0.7982	0.0	discarded
 2026-12-16T08:59:43Z	exp-20261216-033451	Tonight's 4th slot (2026-12-16). Baseline to beat: effective	0.8396	0.8313	0.0	discarded
+2026-12-17T07:39:38Z	exp-20261217-021558	Lexios autoresearch experiment #1 tonight (2026-12-17). Base	0.8218	0.814	0.0	discarded
