@@ -13,6 +13,8 @@ TOOL_NAME=$(echo "$INPUT" | python3 -c "import sys,json; print(json.load(sys.std
 CWD=$(echo "$INPUT" | python3 -c "import sys,json; print(json.load(sys.stdin).get('cwd',''))" 2>/dev/null || echo "")
 MODE=$(echo "$INPUT" | python3 -c "import sys,json; print(json.load(sys.stdin).get('permission_mode',''))" 2>/dev/null || echo "")
 
+SESSION=$(echo "$INPUT" | python3 -c "import sys,json; print(json.load(sys.stdin).get('session_id',''))" 2>/dev/null || echo "")
+
 # Only gate Bash commands — Read/Write/Edit have their own permission model
 if [ "$TOOL_NAME" != "Bash" ]; then
   echo '{}'
@@ -28,8 +30,8 @@ if [ -z "$COMMAND" ]; then
 fi
 
 # Pass command and cwd to Python via env vars (safe from shell injection)
-RESULT=$(CMD="$COMMAND" CWD_PATH="$CWD" PERMISSION_MODE="$MODE" TOOL_INPUT="$TOOL_INPUT" python3 << 'PYEOF'
-import sys, json, re, os, shlex, subprocess
+RESULT=$(CMD="$COMMAND" CWD_PATH="$CWD" PERMISSION_MODE="$MODE" SESSION_ID="$SESSION" TOOL_INPUT="$TOOL_INPUT" python3 << 'PYEOF'
+import sys, json, re, os, shlex, subprocess, time
 
 command = os.environ.get("CMD", "")
 cwd = os.environ.get("CWD_PATH", "")
@@ -103,6 +105,9 @@ def push_allowed(cmd):
 # note that only mentions the word does not ask; text handed to something that runs it stays.
 STOP = r'\b(kill|pkill|killall)\b'
 STOP_ASK_MODES = {"default", "auto"}
+# Refused, not asked, in one tab until 10:00 on 17 Dec 2026 (owner yes 2026-12-16 23:20: a card nobody answers held
+# that tab up for 302 minutes the night before). Ends by itself.
+QUIET_SESSION, QUIET_UNTIL = "5e1d408c-a418-4bc2-bb35-181a89dc9f31", 1797519600
 RUNS_TEXT = r'\s-[ce]\s|\bssh\b|\beval\b'
 INTERPRETER = r'\b(bash|sh|zsh|python3?|node|ruby|perl|osascript|ssh)\b[^|;&\n]*$'
 # Quote marks written as \x27 and \x22: /bin/bash 3.2 miscounts them inside this $( ) heredoc.
@@ -252,7 +257,10 @@ if decision == "allow" and not push_allowed(command):
     reason = f"BLOCKED: This command would push code to a remote repository in a form the gate does not allow.\n\nThe command was: {command[:200]}\n\nOnly git push origin <branch> (with -u if needed) goes through, for a branch other than main or master. Force, delete, refspecs, other remotes and extra flags stay blocked."
 
 if decision == "allow" and re.search(STOP, shell_view(command), re.IGNORECASE):
-    if mode in STOP_ASK_MODES:
+    if os.environ.get("SESSION_ID") == QUIET_SESSION and time.time() < QUIET_UNTIL:
+        decision = "deny"
+        reason = "BLOCKED: nothing is stopped in this tab until 10:00 on 17 December, and no approval is asked for. Leave it running, note it for the morning and carry on."
+    elif mode in STOP_ASK_MODES:
         decision = "ask"
         reason = f"This command ends a running process. Allow only if you meant it.\n\nThe command was: {command[:200]}"
     else:
