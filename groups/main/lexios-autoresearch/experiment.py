@@ -7519,8 +7519,8 @@ Return a JSON object with only the keys below that have findings:
   "plumbing_fixtures": [{"type": "<Toilet, Sink, Tub, Shower, if obvious>", "location": "<nearest legible room number or door tag, NOT a floor level, only if legible>"}],
   "sprinklers": [{"type": "<Fire Extinguisher Cabinet, if obvious -- despite the key name, this is a wall cabinet, not a ceiling sprinkler head>", "location": "<nearest legible room number or door tag, NOT a floor level, only if legible>"}],
   "windows": [{"tag": "<window number/tag>"}],
-  "doors": [{"location": "<floor level, see above>", "count": "<optional integer -- see the counting shortcut below, after the caption check>"}],
-  "rooms": [{"name": "<room label transcribed VERBATIM from the drawing>", "count": "<optional integer -- see the counting shortcut below, after the caption check>"}]
+  "doors": [{"location": "<floor level, see above>"}],
+  "rooms": [{"name": "<room label transcribed VERBATIM from the drawing>"}]
 }
 
 Priority order (stop enumerating a category once handled, never revisit it). Every category below counts equally toward this image's score no matter how many instances it has, so steps 1-6 (each a handful of instances at most) come before steps 7-8 (doors capped at 160, rooms capped at 160, windows capped at 36): finishing steps 1-6 first banks that many complete categories cheaply, instead of risking several of them never being reached if a capped category runs long.
@@ -7546,8 +7546,6 @@ rooms: one entry per physical room actually labeled, not per unique name. Repeat
 8. doors: each only needs the shared "location" value from above, so list every door symbol as its own entry (one per door, not deduped), including closet, bathroom, pantry, and utility doors, which are the ones a fast pass skips first, sweeping in the same spatial order rooms above just used. Before closing out this level's doors, do one quick cross-check against your own step 7 room count: most private enclosed rooms (cubicles, offices, exam/treatment rooms, toilets, storage closets -- not open corridors or open waiting areas) have their own door, so if this level's door count sits well below its private-room count, look again specifically at any dense row of small adjacent rooms where overlapping swing arcs are the most common reason a real door symbol gets skipped on a first pass -- but still list only a door whose symbol you can actually identify, never one invented just to match the room count. Doors are capped at 160 instances on this image, rooms at 160; windows stay capped at 36; slabs (step 5, above) stays capped at 15. Stop each at its cap in scanning order and move on, do not push past it, and do not return to a finished category later. On a very dense drawing this cap is what keeps the response closing in time at all.
 
 Before emitting the final JSON, one more check across rooms, doors, and windows together: many of these sheets print their own exact counts in a caption at the sheet's bottom edge (for example "Rooms: 10, Doors: 6, Windows: 4"), and when that caption is visible, treat each of its three numbers as the real count for this image -- if your own rooms, doors, or windows list for this image is shorter than the caption's matching number, you have missed real instances of that exact type, not extra ones to invent, so look again specifically at whichever part of the sheet you swept fastest before closing out that key. The caption is a floor to re-check your own list against, never a target to pad toward: list only what you can actually see, the same standard every category above already uses.
-
-Counting shortcut for rooms and doors only, since a dense sheet can need hundreds of entries for either: once you have an exact count for every room sharing one identical verbatim name, or for this image's doors (which all share its one "location" value), you may write ONE object for that name or location with an added "count" field set to that exact number, instead of one separate object per instance -- the same number, found the same way: the full sweep, the gap-check, and the caption cross-check above all still apply before you close out that count, they just end in a number instead of a list, and the same 160 cap above still bounds it. Use "count" only for a name or location you have actually verified this way; write "count": 1 or omit the field entirely for anything you only confirmed once. This exists to free the time a long list costs on a dense sheet, not to shortcut the counting itself -- a guessed round number is exactly the fabrication the Rules below forbid.
 
 Rules:
 - Never fabricate or duplicate an element to hit a printed count or caption. Only list what you can actually see. (Step 2's wall_types same-category-different-width case is two distinct types you can see, not a duplicate of one, and is not covered by this rule. Step 4's two code-mandated railings_guards entries per confirmed stair, and step 1's second mirrored stair, are structural near-certainties from code, not fabrication, and are also not covered by this rule. Step 3's beam-line split across multiple actually-visible rooms is the same visible-per-room counting slabs already uses, also not covered by this rule.)
@@ -9479,9 +9477,9 @@ DESCRIPTION = (
     "change can impose even on a no-op category outcome."
 )
 
-EXPERIMENT_NAME = "exp-doors-rooms-count-field-aggregate-expand"
+EXPERIMENT_NAME = "exp-split-on-any-downsample-plus-seam-line-instruction"
 DESCRIPTION = (
-    "Experiment #1 tonight (2026-12-18). Baseline to beat: effective "
+    "Experiment #2 tonight (2026-12-18). Baseline to beat: effective "
     "F1=0.8245, tonight's fresh baseline (logs/baseline-20261218-"
     "020006.log), read directly this session: Duplex_A_20110907 F1=0.8874 "
     "(beams 4/8, doors 14/14, railings_guards 4/4, rooms 19/21, slabs "
@@ -9491,97 +9489,103 @@ DESCRIPTION = (
     "rooms 140/269, slabs 3/3, sprinklers 0/10, stairs_elevators 3/3, "
     "wall_types 4/7, windows 58/58; First_Floor 211.6s, Second_Floor "
     "658.6s), phantom probes clean both docs. On-disk state going in is "
-    "the 2026-12-17 slot 3 kept exp-adaptive-dpi-first-time-on "
-    "(PARAMS['adaptive_dpi'] True).\n\n"
-    "Correction to that kept slot, checked directly this session before "
-    "writing tonight's own hypothesis and not touched by tonight's edit, "
-    "recorded here so no future slot re-derives it: grepped this entire "
-    "file for every read of the PARAMS global and found none anywhere "
-    "after its own declaration -- run() (this file's own harness, defined "
-    "below END EXPERIMENT CONFIG) shells out directly to `claude --print` "
-    "per image and never imports or calls anything from ~/Lexios/lexios/"
-    "extract.py, so extract.py's real targeted_reextract()/adaptive_dpi "
-    "mechanism that slot's own DESCRIPTION traced in such detail (line "
-    "2571 etc., read directly that session) is never reached by this "
-    "harness at all -- PARAMS is fully dead code here, a fact this file's "
-    "own 2026-09-01 exp-wall-types-hyphen-squash-normalize slot had "
-    "already found and stated ('PARAMS is dead code ... nothing ever "
-    "reads PARAMS'), re-confirmed independently tonight by grep rather "
-    "than taken on trust. That means slot 3's measured rise (0.8218->"
-    "0.8562 on its own night) and tonight's fresh 0.8245 baseline are "
-    "both pure run-to-run variance on an unchanged code path, not a real "
-    "effect of flipping that flag. Not reverting PARAMS tonight -- it is "
-    "inert either way, and reverting a dead no-op is not itself a "
-    "hypothesis -- so this edit isolates only the one real lever below.\n\n"
-    "Tonight's actual hypothesis, in the two levers this harness does "
-    "execute (SYSTEM_PROMPT_OVERRIDE and postprocess()): doors and rooms "
-    "are this eval set's two highest-volume categories by a wide margin "
-    "-- NBU_MedicalClinic_Arch's GT has 254 doors and 269 rooms, an order "
-    "of magnitude above every other category's handful-to-few-dozen "
-    "count -- and both sit at P=1.00 in tonight's baseline (138/254 doors "
-    "F1=0.70, 140/269 rooms F1=0.69), the precision=1.00 signature this "
-    "file's history already treats as 'everything reported is real, the "
-    "gap is pure volume/time, not a naming or matching miss.' Every door "
-    "on a given image shares that image's one 'location' value verbatim "
-    "(the schema's only door field), so a dense image's doors list is "
-    "today N near-identical repeated JSON objects; a room name repeated "
-    "down a corridor (explicitly called out in the rooms paragraph) is "
-    "the same pattern with a repeated name string instead. Writing out "
-    "100+ near-duplicate objects one at a time on an image that (per "
-    "Second_Floor's 658.6s tonight) is already the slowest thing in this "
-    "file's eval set is the one concrete mechanical cost this change "
-    "targets.\n\n"
-    "Change: SYSTEM_PROMPT_OVERRIDE's JSON schema gains an optional "
-    "'count' field on 'doors' and 'rooms' only (every other key "
-    "untouched), and one new paragraph after the existing caption cross-"
-    "check (before Rules:) tells the model it may write ONE object plus "
-    "'count': N for a name/location it has verified N times instead of N "
-    "separate objects -- explicitly gated on using the same sweep/gap-"
-    "check/caption-check steps already above to arrive at that number, "
-    "explicitly bounded by the existing 160 cap, and explicitly told a "
-    "guessed round number is the fabrication the existing Rules section "
-    "already forbids. Every other step, cap, and category is untouched. "
-    "postprocess() gains one new step, inserted immediately after its "
-    "existing dict-type guard and before every other existing step (wall_"
-    "types squash, room-name rename, etc. all still run on the exact same "
-    "per-instance shape they always have): for 'doors' and 'rooms' only, "
-    "any item carrying a 'count' field is expanded into that many copies "
-    "of itself with 'count' removed, clamped to [1, 300]; an item with no "
-    "'count' field expands to exactly one copy, i.e. a byte-for-byte "
-    "no-op whenever the model doesn't use the new field.\n\n"
-    "Checked against the fabrication probes before writing this: the "
-    "empty-dict call hits extraction.get() returning None for both 'doors' "
-    "and 'rooms' -> 'continue' on both -> 0 added. The decoy call's "
-    "'rooms': [{'name': sentinel}] and 'doors': [{'name': sentinel+"
-    "'-door'}] each have no 'count' key -> item.pop('count', 1) returns "
-    "the default 1 -> exactly 1 copy each -> n_decoy stays 2, same as "
-    "decoy_in, so decoy_growth=0. Neither probe can trigger fabricated>0 "
-    "from this step, since it only multiplies when the MODEL supplies an "
-    "explicit count, never from empty or GT-derived input.\n\n"
-    "Risk, stated honestly: gt_is_minimum=True on both docs means an "
-    "over-count costs nothing in this benchmark (unmatched extras are "
-    "never scored as hallucination), so there is no F1 signal here that "
-    "would catch a loosely-estimated 'count' rather than a verified one "
-    "-- this measures the benchmark correctly but is not by itself a "
-    "guarantee of real-world counting honesty; the prompt still states "
-    "the same anti-fabrication requirement as every other step for that "
-    "reason, but this benchmark's own gt_is_minimum rule can't verify "
-    "compliance. Separately, and more likely: the model may simply ignore "
-    "the new optional field and keep listing individually, since nothing "
-    "instructs it to prefer 'count' over the existing per-instance steps "
-    "-- that is a true no-op, and F1 should land within tonight's "
-    "baseline's own run-to-run noise band, not a regression, since every "
-    "existing instruction is still present unchanged.\n\n"
-    "How to read next slot's log: check doors/rooms correct-counts "
-    "against tonight's 138/254 and 140/269 directly, not just aggregate "
-    "F1. A clear rise in either without precision dropping below 1.00 "
-    "confirms the volume/time hypothesis and the field should be "
-    "considered for other high-count categories. No change in either "
-    "number means the model did not adopt the new field this run -- "
-    "check eval-artifacts.json's raw 'doors'/'rooms' lists directly for "
-    "any item with a 'count' key to confirm adoption either way, rather "
-    "than inferring it from the F1 number alone -- and this exact wording "
-    "should not be repeated verbatim next time."
+    "the 2026-12-17 slot 3 kept exp-adaptive-dpi-first-time-on.\n\n"
+    "Tonight's own slot 1 (exp-doors-rooms-count-field-aggregate-expand, "
+    "read directly from logs/exp-20261218-021838.log, 0.8245->0.7753, "
+    "discarded) touched SYSTEM_PROMPT_OVERRIDE and postprocess() only "
+    "and found, by grepping this file's own run() for every read of the "
+    "PARAMS global, that PARAMS is fully dead code here -- run() shells "
+    "out to `claude --print` directly and never calls into "
+    "~/Lexios/lexios/extract.py, so PARAMS['adaptive_dpi'] has never "
+    "done anything in this harness and last night's measured rise was "
+    "pure run-to-run variance, not a real effect. That slot's own "
+    "'count' field on doors/rooms made both categories WORSE on Clinic "
+    "(doors 138->70/254, rooms 140->124/269) rather than better -- a "
+    "different mechanism from tonight's and not repeated here.\n\n"
+    "Tonight's actual hypothesis is in preprocess(), re-reading it "
+    "directly this session rather than trusting a prior night's own "
+    "framing on trust: exp-area-bound-half-split-resolution-floor (kept "
+    "2026-12-13) only splits a sheet into two higher-resolution "
+    "overlapping halves when scale_area < scale_edge (the AREA cap, not "
+    "the long-edge cap, is what's forcing it smaller). But this file's "
+    "own preprocess() docstring states every image in this eval set "
+    "shares a FIXED 3539px long edge -- meaning scale_edge is the same "
+    "~0.443 (1568/3539) for every image here regardless of doc, so "
+    "area_bound can only ever fire on an unusually wide sheet, and both "
+    "this eval set's docs are edge-bound today (confirmed by tonight's "
+    "own baseline: neither doc's per-image element counts or elapsed "
+    "times show the 'two part files' signature the split path "
+    "produces). Direction #3 in program.md ('higher DPI in preprocess... "
+    "quadrant splitting') is therefore still fully untried on the "
+    "actual eval docs -- the one mechanism built for it has never once "
+    "fired on either of them.\n\n"
+    "Change (preprocess() only, two coordinated edits; SYSTEM_PROMPT_"
+    "OVERRIDE, PARAMS, and postprocess() byte-for-byte unchanged): (1) "
+    "the split condition widens from `area_bound` to `scale < 1.0` -- "
+    "any sheet that needs downsampling at all, strictly broader, still "
+    "computed from the image's own measured pixels, never a doc name or "
+    "GT lookup, and area_bound itself is left computed but unused rather "
+    "than deleted. (2) 2026-12-13's own slot 1 already measured this "
+    "exact broader condition once (exp-dual-half-crop-each-half-own-"
+    "resolution-ceiling, 0.8118->0.7833, discarded) and found a real, "
+    "legible, single cause of the net loss: Duplex's beams collapsed "
+    "4/8 -> 0/8 while every other Duplex category and all of Clinic's "
+    "doors/rooms recall went flat-to-up (doors 165->227/254, rooms "
+    "182->208/269 that night). A continuous beam line spanning a room's "
+    "open interior gets cut by the split seam and goes unreported in "
+    "both halves, the exact opposite failure from the dedup problem the "
+    "returned instruction string already handles. Rather than re-gate "
+    "to dodge that doc (which also dodges Clinic, the doc the gain is "
+    "on, since both share the same scale_edge), the returned instruction "
+    "string gains one clause: the overlap band is shown in full in BOTH "
+    "halves specifically so a line that continues past where one half's "
+    "edge cuts it should be reported once, not zero and not twice. "
+    "postprocess() is untouched -- the model already produces single, "
+    "per-instance JSON objects for a correctly-merged element, so no "
+    "new merge/dedup step is needed, only the missing instruction that "
+    "tells it the seam is an artifact of the split, not of the "
+    "building.\n\n"
+    "Checked against the fabrication/phantom probes before writing "
+    "this: both probes construct their decoy extraction dict directly "
+    "(not via a real preprocess()/vision call), so this edit, entirely "
+    "inside preprocess(), cannot touch empty_injection, decoy_growth, "
+    "or fabricated counts either way -- it only changes what image bytes "
+    "and instruction text the model sees before producing its own JSON, "
+    "the same category of edit exp-area-bound-half-split-resolution-"
+    "floor and every autocrop/sharpen/autocontrast/palette slot before "
+    "it already made safely.\n\n"
+    "Risk, stated honestly: this doubles image-read work for all four "
+    "eval images tonight (both docs, not just Clinic), on top of this "
+    "file's own documented dominant failure mode (timeouts) -- Second_"
+    "Floor's own baseline elapsed time tonight was already 658.6s. "
+    "2026-12-13 slot 1's own log is the only direct evidence available "
+    "without a shell to test further: neither doc crossed its kill timer "
+    "there despite both reading two images each, but that was measured "
+    "at a different baseline elapsed-time level than tonight's slower "
+    "658.6s, so a new timeout on Clinic's Second_Floor specifically "
+    "(dropping it to 0 elements entirely, worse than today's partial "
+    "recall) is the one failure mode this change could newly cause that "
+    "neither 12-13 slot measured. The cache_dir suffix gains a "
+    "'_splitgate-anyscale' tag so no stale single-image PNG cached "
+    "under today's own area_bound-only baseline run can be silently "
+    "reused via the dst.exists() short-circuit -- without that bump "
+    "this entire edit would silently no-op for every image already "
+    "processed once tonight.\n\n"
+    "How to read next slot's log: check for the 'two overlapping "
+    "halves' return-string signature (two '.a.png'/'.b.png' part files, "
+    "two smaller per-part elapsed times summing near today's single-"
+    "image time) on ALL FOUR images now, not just whichever one "
+    "satisfied area_bound before. Compare Duplex beams specifically "
+    "against today's baseline 4/8: holding at 4/8 or rising confirms "
+    "the seam instruction is working; dropping toward 2026-12-13 slot "
+    "1's 0/8 means the instruction didn't take and the gate should "
+    "revert to area_bound rather than trying a second instruction "
+    "wording. Compare Clinic doors/rooms against today's baseline "
+    "138/254 and 140/269 -- a rise without precision dropping below "
+    "1.00 on either confirms direction #3's resolution lever is real on "
+    "this doc once it actually fires, matching 2026-12-13 slot 1's own "
+    "165->227 and 182->208 evidence that the resolution gain itself is "
+    "real, only previously unreachable by the gate guarding it."
 )
 
 # Extraction parameters (mirror extract.py options)
@@ -10380,6 +10384,29 @@ def preprocess(image_path: str) -> str:
     losing more relative resolution than a narrow one. Every other sheet
     takes the single-image path unchanged. See DESCRIPTION for the full
     trace against tonight's slot 1 (unconditional split, discarded).
+
+    exp-split-on-any-downsample-plus-seam-line-instruction (2026-12-18,
+    experiment #2 tonight): this eval set's fixed 3539px long edge (see
+    the opening paragraph above) makes scale_edge identical across every
+    image in it, so the area_bound gate above -- true signal, not
+    removed -- only ever fires on the rare wide/dense sheet and leaves
+    every edge-bound sheet (every image measured so far this corpus,
+    including both NBU_MedicalClinic_Arch floors) on the single-image
+    path, downsampled from 3539px to MAX_LONG_EDGE=1568px either way.
+    The split condition widens from `area_bound` to `scale < 1.0` (any
+    sheet needing downsampling at all, which both docs' every image
+    satisfies today) -- strictly broader, same split mechanism, same
+    per-half MAX_LONG_EDGE/MAX_AREA ceiling, same try/except fallback to
+    the untouched single-image path on any failure. The one regression
+    2026-12-13's slot 1 measured from this exact broader gate was
+    Duplex's beams category (4/8 -> 0/8): a continuous gray beam line
+    spanning a room's open interior gets cut by the seam and goes
+    unreported in both halves rather than counted twice, the opposite
+    failure mode from the dedup instruction already below. The returned
+    instruction string gains one clause addressing that specific,
+    previously-measured failure directly, instead of re-gating to avoid
+    reaching it. See DESCRIPTION for the full trace and expected
+    per-category reading.
     """
     import subprocess as _sp
     if not hasattr(_sp, "_claude_arg_fix_applied"):
@@ -10997,7 +11024,7 @@ def preprocess(image_path: str) -> str:
         # autocrop threshold/padding, AND autocontrast cutoff) so a stale PNG
         # produced under a different policy on a prior night can never be
         # silently reused via the dst.exists() short-circuit below.
-        cache_dir = src.parent / f"_preresized_e{MAX_LONG_EDGE}_a{MAX_AREA}_usm1-130-0_acrop-t12-p2_ac1_pal256opt"
+        cache_dir = src.parent / f"_preresized_e{MAX_LONG_EDGE}_a{MAX_AREA}_usm1-130-0_acrop-t12-p2_ac1_pal256opt_splitgate-anyscale"
         dst = cache_dir / (src.stem + ".png")
         if dst.exists():
             return str(dst)
@@ -11044,17 +11071,19 @@ def preprocess(image_path: str) -> str:
             if scale >= 1.0 and (w, h) == (w0, h0):
                 return image_path
 
-            # exp-area-bound-half-split-resolution-floor (2026-12-13): only
-            # fires when the AREA cap, not the long-edge cap, is what forces
-            # this image smaller (scale_area < scale_edge) -- that only
-            # happens when width is close enough to the long edge that
-            # total pixel count, not one dimension, binds, i.e. a wide/
-            # dense sheet losing more relative resolution than a narrow
-            # one under the single-image budget below. Gated on this
-            # image's own measured geometry, not a doc name or GT lookup,
-            # so a narrow sheet (edge-bound) takes the untouched
-            # single-image path exactly as every night before this one.
-            if area_bound:
+            # exp-split-on-any-downsample-plus-seam-line-instruction
+            # (2026-12-18): was `if area_bound:` -- fired only when the
+            # AREA cap, not the long-edge cap, forced this image smaller.
+            # On this eval set every image shares the same fixed long
+            # edge (see docstring), so scale_edge is identical across
+            # docs and area_bound only ever caught the rare wide/dense
+            # sheet, leaving every edge-bound sheet (every image measured
+            # so far) on the single-image path. Widened to `scale < 1.0`:
+            # any sheet that needs downsampling at all gets split, still
+            # computed from this image's own measured geometry, never a
+            # doc name or GT lookup. area_bound itself still computed
+            # above (kept, in case a future tighter gate needs it back).
+            if scale < 1.0:
                 try:
                     split_dir = cache_dir.parent / f"{cache_dir.name}_split2ov8"
                     part_paths = [split_dir / f"{src.stem}.{s}.png" for s in ("a", "b")]
@@ -11091,7 +11120,16 @@ def preprocess(image_path: str) -> str:
                         f"{part_paths[0]} and {part_paths[1]} (two "
                         "overlapping halves of one floor plan sheet, split "
                         "for resolution -- count every element once, not "
-                        "once per half it appears in)"
+                        "once per half it appears in. A continuous line "
+                        "element such as a beam that runs up to or stops "
+                        "at the shared boundary between the two halves is "
+                        "cut there by the split image, not by the actual "
+                        "building -- the overlap band is shown in full in "
+                        "BOTH halves specifically so you can check whether "
+                        "it keeps going; if either half shows it "
+                        "continuing past where the other half's edge cuts "
+                        "it off, report it once as a single element, not "
+                        "two and not zero)"
                     )
                 except Exception:
                     # any crop/resize/save failure here is safe to swallow:
@@ -11165,39 +11203,6 @@ def postprocess(extraction: dict, _cache={}) -> dict:
     """
     if not isinstance(extraction, dict):
         return extraction
-
-    # exp-doors-rooms-count-field-aggregate-expand (2026-12-18): doors and
-    # rooms may now carry an optional "count" field (SYSTEM_PROMPT_OVERRIDE
-    # change, same slot) instead of one object per instance. Expand it back
-    # into `count` copies of itself (field removed) before any other step
-    # below runs, so every later step sees the exact same per-instance shape
-    # it always has. Clamped to [1, 300] -- a safety bound against a
-    # malformed value only, well above either eval doc's own category total
-    # (254 doors, 269 rooms). An item with no "count" field (every existing
-    # response shape, and both phantom-probe decoys) expands to exactly one
-    # copy of itself: a byte-for-byte no-op whenever the model doesn't use
-    # the new field. Never reads ground truth; only multiplies an item the
-    # model itself already emitted, by a number the model itself supplied --
-    # the same transform-not-invent boundary this function's existing
-    # rename/squash steps below already satisfy, extended here to a split/
-    # multiply transform instead of a rename. See DESCRIPTION for the
-    # phantom-probe trace and the doors/rooms volume evidence.
-    for _count_cat in ("doors", "rooms"):
-        _count_items = extraction.get(_count_cat)
-        if not isinstance(_count_items, list):
-            continue
-        _count_expanded = []
-        for _count_item in _count_items:
-            if not isinstance(_count_item, dict):
-                _count_expanded.append(_count_item)
-                continue
-            _n = _count_item.pop("count", 1)
-            if not isinstance(_n, (int, float)) or isinstance(_n, bool) or _n != _n:
-                _n = 1
-            _n = max(1, min(int(_n), 300))
-            for _ in range(_n):
-                _count_expanded.append(dict(_count_item))
-        extraction[_count_cat] = _count_expanded
 
     CANONICAL_WALL_TYPES = [
         "Exterior",
