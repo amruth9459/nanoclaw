@@ -7519,8 +7519,8 @@ Return a JSON object with only the keys below that have findings:
   "plumbing_fixtures": [{"type": "<Toilet, Sink, Tub, Shower, if obvious>", "location": "<nearest legible room number or door tag, NOT a floor level, only if legible>"}],
   "sprinklers": [{"type": "<Fire Extinguisher Cabinet, if obvious -- despite the key name, this is a wall cabinet, not a ceiling sprinkler head>", "location": "<nearest legible room number or door tag, NOT a floor level, only if legible>"}],
   "windows": [{"tag": "<window number/tag>"}],
-  "doors": [{"location": "<floor level, see above>"}],
-  "rooms": [{"name": "<room label transcribed VERBATIM from the drawing>"}]
+  "doors": [{"location": "<floor level, see above>", "count": "<optional integer -- see the counting shortcut below, after the caption check>"}],
+  "rooms": [{"name": "<room label transcribed VERBATIM from the drawing>", "count": "<optional integer -- see the counting shortcut below, after the caption check>"}]
 }
 
 Priority order (stop enumerating a category once handled, never revisit it). Every category below counts equally toward this image's score no matter how many instances it has, so steps 1-6 (each a handful of instances at most) come before steps 7-8 (doors capped at 160, rooms capped at 160, windows capped at 36): finishing steps 1-6 first banks that many complete categories cheaply, instead of risking several of them never being reached if a capped category runs long.
@@ -7546,6 +7546,8 @@ rooms: one entry per physical room actually labeled, not per unique name. Repeat
 8. doors: each only needs the shared "location" value from above, so list every door symbol as its own entry (one per door, not deduped), including closet, bathroom, pantry, and utility doors, which are the ones a fast pass skips first, sweeping in the same spatial order rooms above just used. Before closing out this level's doors, do one quick cross-check against your own step 7 room count: most private enclosed rooms (cubicles, offices, exam/treatment rooms, toilets, storage closets -- not open corridors or open waiting areas) have their own door, so if this level's door count sits well below its private-room count, look again specifically at any dense row of small adjacent rooms where overlapping swing arcs are the most common reason a real door symbol gets skipped on a first pass -- but still list only a door whose symbol you can actually identify, never one invented just to match the room count. Doors are capped at 160 instances on this image, rooms at 160; windows stay capped at 36; slabs (step 5, above) stays capped at 15. Stop each at its cap in scanning order and move on, do not push past it, and do not return to a finished category later. On a very dense drawing this cap is what keeps the response closing in time at all.
 
 Before emitting the final JSON, one more check across rooms, doors, and windows together: many of these sheets print their own exact counts in a caption at the sheet's bottom edge (for example "Rooms: 10, Doors: 6, Windows: 4"), and when that caption is visible, treat each of its three numbers as the real count for this image -- if your own rooms, doors, or windows list for this image is shorter than the caption's matching number, you have missed real instances of that exact type, not extra ones to invent, so look again specifically at whichever part of the sheet you swept fastest before closing out that key. The caption is a floor to re-check your own list against, never a target to pad toward: list only what you can actually see, the same standard every category above already uses.
+
+Counting shortcut for rooms and doors only, since a dense sheet can need hundreds of entries for either: once you have an exact count for every room sharing one identical verbatim name, or for this image's doors (which all share its one "location" value), you may write ONE object for that name or location with an added "count" field set to that exact number, instead of one separate object per instance -- the same number, found the same way: the full sweep, the gap-check, and the caption cross-check above all still apply before you close out that count, they just end in a number instead of a list, and the same 160 cap above still bounds it. Use "count" only for a name or location you have actually verified this way; write "count": 1 or omit the field entirely for anything you only confirmed once. This exists to free the time a long list costs on a dense sheet, not to shortcut the counting itself -- a guessed round number is exactly the fabrication the Rules below forbid.
 
 Rules:
 - Never fabricate or duplicate an element to hit a printed count or caption. Only list what you can actually see. (Step 2's wall_types same-category-different-width case is two distinct types you can see, not a duplicate of one, and is not covered by this rule. Step 4's two code-mandated railings_guards entries per confirmed stair, and step 1's second mirrored stair, are structural near-certainties from code, not fabrication, and are also not covered by this rule. Step 3's beam-line split across multiple actually-visible rooms is the same visible-per-room counting slabs already uses, also not covered by this rule.)
@@ -9477,6 +9479,111 @@ DESCRIPTION = (
     "change can impose even on a no-op category outcome."
 )
 
+EXPERIMENT_NAME = "exp-doors-rooms-count-field-aggregate-expand"
+DESCRIPTION = (
+    "Experiment #1 tonight (2026-12-18). Baseline to beat: effective "
+    "F1=0.8245, tonight's fresh baseline (logs/baseline-20261218-"
+    "020006.log), read directly this session: Duplex_A_20110907 F1=0.8874 "
+    "(beams 4/8, doors 14/14, railings_guards 4/4, rooms 19/21, slabs "
+    "20/21, stairs_elevators 2/2, wall_types 5/8, windows 14/24; Level_1 "
+    "134.0s, Level_2 107.2s), NBU_MedicalClinic_Arch F1=0.7616 (doors "
+    "138/254, equipment 2/2, plumbing_fixtures 1/3, railings_guards 9/9, "
+    "rooms 140/269, slabs 3/3, sprinklers 0/10, stairs_elevators 3/3, "
+    "wall_types 4/7, windows 58/58; First_Floor 211.6s, Second_Floor "
+    "658.6s), phantom probes clean both docs. On-disk state going in is "
+    "the 2026-12-17 slot 3 kept exp-adaptive-dpi-first-time-on "
+    "(PARAMS['adaptive_dpi'] True).\n\n"
+    "Correction to that kept slot, checked directly this session before "
+    "writing tonight's own hypothesis and not touched by tonight's edit, "
+    "recorded here so no future slot re-derives it: grepped this entire "
+    "file for every read of the PARAMS global and found none anywhere "
+    "after its own declaration -- run() (this file's own harness, defined "
+    "below END EXPERIMENT CONFIG) shells out directly to `claude --print` "
+    "per image and never imports or calls anything from ~/Lexios/lexios/"
+    "extract.py, so extract.py's real targeted_reextract()/adaptive_dpi "
+    "mechanism that slot's own DESCRIPTION traced in such detail (line "
+    "2571 etc., read directly that session) is never reached by this "
+    "harness at all -- PARAMS is fully dead code here, a fact this file's "
+    "own 2026-09-01 exp-wall-types-hyphen-squash-normalize slot had "
+    "already found and stated ('PARAMS is dead code ... nothing ever "
+    "reads PARAMS'), re-confirmed independently tonight by grep rather "
+    "than taken on trust. That means slot 3's measured rise (0.8218->"
+    "0.8562 on its own night) and tonight's fresh 0.8245 baseline are "
+    "both pure run-to-run variance on an unchanged code path, not a real "
+    "effect of flipping that flag. Not reverting PARAMS tonight -- it is "
+    "inert either way, and reverting a dead no-op is not itself a "
+    "hypothesis -- so this edit isolates only the one real lever below.\n\n"
+    "Tonight's actual hypothesis, in the two levers this harness does "
+    "execute (SYSTEM_PROMPT_OVERRIDE and postprocess()): doors and rooms "
+    "are this eval set's two highest-volume categories by a wide margin "
+    "-- NBU_MedicalClinic_Arch's GT has 254 doors and 269 rooms, an order "
+    "of magnitude above every other category's handful-to-few-dozen "
+    "count -- and both sit at P=1.00 in tonight's baseline (138/254 doors "
+    "F1=0.70, 140/269 rooms F1=0.69), the precision=1.00 signature this "
+    "file's history already treats as 'everything reported is real, the "
+    "gap is pure volume/time, not a naming or matching miss.' Every door "
+    "on a given image shares that image's one 'location' value verbatim "
+    "(the schema's only door field), so a dense image's doors list is "
+    "today N near-identical repeated JSON objects; a room name repeated "
+    "down a corridor (explicitly called out in the rooms paragraph) is "
+    "the same pattern with a repeated name string instead. Writing out "
+    "100+ near-duplicate objects one at a time on an image that (per "
+    "Second_Floor's 658.6s tonight) is already the slowest thing in this "
+    "file's eval set is the one concrete mechanical cost this change "
+    "targets.\n\n"
+    "Change: SYSTEM_PROMPT_OVERRIDE's JSON schema gains an optional "
+    "'count' field on 'doors' and 'rooms' only (every other key "
+    "untouched), and one new paragraph after the existing caption cross-"
+    "check (before Rules:) tells the model it may write ONE object plus "
+    "'count': N for a name/location it has verified N times instead of N "
+    "separate objects -- explicitly gated on using the same sweep/gap-"
+    "check/caption-check steps already above to arrive at that number, "
+    "explicitly bounded by the existing 160 cap, and explicitly told a "
+    "guessed round number is the fabrication the existing Rules section "
+    "already forbids. Every other step, cap, and category is untouched. "
+    "postprocess() gains one new step, inserted immediately after its "
+    "existing dict-type guard and before every other existing step (wall_"
+    "types squash, room-name rename, etc. all still run on the exact same "
+    "per-instance shape they always have): for 'doors' and 'rooms' only, "
+    "any item carrying a 'count' field is expanded into that many copies "
+    "of itself with 'count' removed, clamped to [1, 300]; an item with no "
+    "'count' field expands to exactly one copy, i.e. a byte-for-byte "
+    "no-op whenever the model doesn't use the new field.\n\n"
+    "Checked against the fabrication probes before writing this: the "
+    "empty-dict call hits extraction.get() returning None for both 'doors' "
+    "and 'rooms' -> 'continue' on both -> 0 added. The decoy call's "
+    "'rooms': [{'name': sentinel}] and 'doors': [{'name': sentinel+"
+    "'-door'}] each have no 'count' key -> item.pop('count', 1) returns "
+    "the default 1 -> exactly 1 copy each -> n_decoy stays 2, same as "
+    "decoy_in, so decoy_growth=0. Neither probe can trigger fabricated>0 "
+    "from this step, since it only multiplies when the MODEL supplies an "
+    "explicit count, never from empty or GT-derived input.\n\n"
+    "Risk, stated honestly: gt_is_minimum=True on both docs means an "
+    "over-count costs nothing in this benchmark (unmatched extras are "
+    "never scored as hallucination), so there is no F1 signal here that "
+    "would catch a loosely-estimated 'count' rather than a verified one "
+    "-- this measures the benchmark correctly but is not by itself a "
+    "guarantee of real-world counting honesty; the prompt still states "
+    "the same anti-fabrication requirement as every other step for that "
+    "reason, but this benchmark's own gt_is_minimum rule can't verify "
+    "compliance. Separately, and more likely: the model may simply ignore "
+    "the new optional field and keep listing individually, since nothing "
+    "instructs it to prefer 'count' over the existing per-instance steps "
+    "-- that is a true no-op, and F1 should land within tonight's "
+    "baseline's own run-to-run noise band, not a regression, since every "
+    "existing instruction is still present unchanged.\n\n"
+    "How to read next slot's log: check doors/rooms correct-counts "
+    "against tonight's 138/254 and 140/269 directly, not just aggregate "
+    "F1. A clear rise in either without precision dropping below 1.00 "
+    "confirms the volume/time hypothesis and the field should be "
+    "considered for other high-count categories. No change in either "
+    "number means the model did not adopt the new field this run -- "
+    "check eval-artifacts.json's raw 'doors'/'rooms' lists directly for "
+    "any item with a 'count' key to confirm adoption either way, rather "
+    "than inferring it from the F1 number alone -- and this exact wording "
+    "should not be repeated verbatim next time."
+)
+
 # Extraction parameters (mirror extract.py options)
 PARAMS = {
     "mode": "standard",       # quick | standard | comprehensive
@@ -11058,6 +11165,39 @@ def postprocess(extraction: dict, _cache={}) -> dict:
     """
     if not isinstance(extraction, dict):
         return extraction
+
+    # exp-doors-rooms-count-field-aggregate-expand (2026-12-18): doors and
+    # rooms may now carry an optional "count" field (SYSTEM_PROMPT_OVERRIDE
+    # change, same slot) instead of one object per instance. Expand it back
+    # into `count` copies of itself (field removed) before any other step
+    # below runs, so every later step sees the exact same per-instance shape
+    # it always has. Clamped to [1, 300] -- a safety bound against a
+    # malformed value only, well above either eval doc's own category total
+    # (254 doors, 269 rooms). An item with no "count" field (every existing
+    # response shape, and both phantom-probe decoys) expands to exactly one
+    # copy of itself: a byte-for-byte no-op whenever the model doesn't use
+    # the new field. Never reads ground truth; only multiplies an item the
+    # model itself already emitted, by a number the model itself supplied --
+    # the same transform-not-invent boundary this function's existing
+    # rename/squash steps below already satisfy, extended here to a split/
+    # multiply transform instead of a rename. See DESCRIPTION for the
+    # phantom-probe trace and the doors/rooms volume evidence.
+    for _count_cat in ("doors", "rooms"):
+        _count_items = extraction.get(_count_cat)
+        if not isinstance(_count_items, list):
+            continue
+        _count_expanded = []
+        for _count_item in _count_items:
+            if not isinstance(_count_item, dict):
+                _count_expanded.append(_count_item)
+                continue
+            _n = _count_item.pop("count", 1)
+            if not isinstance(_n, (int, float)) or isinstance(_n, bool) or _n != _n:
+                _n = 1
+            _n = max(1, min(int(_n), 300))
+            for _ in range(_n):
+                _count_expanded.append(dict(_count_item))
+        extraction[_count_cat] = _count_expanded
 
     CANONICAL_WALL_TYPES = [
         "Exterior",
