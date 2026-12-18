@@ -9477,6 +9477,96 @@ DESCRIPTION = (
     "change can impose even on a no-op category outcome."
 )
 
+EXPERIMENT_NAME = "exp-autocrop-gate-8pct-to-3pct-catch-smaller-real-margins"
+DESCRIPTION = (
+    "Experiment #4 tonight (2026-12-18). Baseline to beat: effective "
+    "F1=0.8245, read directly from logs/baseline-20261218-020006.log this "
+    "session: Duplex_A_20110907 F1=0.887 (beams 4/8 F1=0.667, doors 14/14, "
+    "railings_guards 4/4, rooms 19/21, slabs 20/21, stairs_elevators 2/2, "
+    "wall_types 5/8 F1=0.769, windows 14/24 F1=0.737), NBU_MedicalClinic_"
+    "Arch F1=0.762 (doors 138/254 F1=0.704, equipment 2/2, plumbing_"
+    "fixtures 1/3 F1=0.50, railings_guards 9/9, rooms 140/269 F1=0.685, "
+    "slabs 3/3, sprinklers 0/10, stairs_elevators 3/3, wall_types 4/7 "
+    "F1=0.727, windows 58/58), phantom probes clean both docs. This file's "
+    "on-disk state going in is the 2026-12-17 slot 3 kept exp-adaptive-"
+    "dpi-first-time-on. Tonight's own three slots, read directly from "
+    "their logs, were all discarded and reverted: slot 1 exp-doors-rooms-"
+    "count-field-aggregate-expand (0.8245->0.7753) regressed Clinic doors "
+    "138->70 and rooms 140->124; slot 2 exp-split-on-any-downsample-plus-"
+    "seam-line-instruction (0.8245->0.788) improved Clinic doors/rooms to "
+    "155/254 and 201/269 but broke equipment 2/2->0/2; slot 3 exp-"
+    "retryscope-final-sweep-crosscheck-plus-cap60 (0.8245->0.7308) broke "
+    "both beams 4/8->0/8 and equipment 2/2->0/2. Nothing on disk moved "
+    "since the 12-17 kept state going into this slot.\n\n"
+    "Before forming tonight's hypothesis, read run() in full this session "
+    "(lines 14467-14746) rather than trust any prior slot's own claims "
+    "about PARAMS. Finding: PARAMS is never referenced anywhere in run(). "
+    "Not ['mode'], not ['dpi'], not ['ensemble'], not ['no_zones'], not "
+    "['adaptive_dpi']. Eval mode's real extraction path is one "
+    "subprocess.run call per image to the claude CLI (line 14603, --model "
+    "sonnet), built directly from SYSTEM_PROMPT_OVERRIDE; it never imports "
+    "or calls anything in ~/Lexios/lexios/extract.py, so none of that "
+    "file's mode dispatch, iterative_refine, or targeted_reextract code "
+    "runs here. This means last night's kept exp-adaptive-dpi-first-time-"
+    "on slot, despite citing exact extract.py line numbers for its "
+    "mechanism, could not have caused that night's apparent beams/wall_"
+    "types gain through the path it described, since that path is never "
+    "reached from this file's run(). The likely explanation is the same "
+    "run-to-run vision-call noise this file's results.tsv already shows "
+    "throughout (for example 12-17's own baseline moved from 0.8566 the "
+    "prior night to 0.8218 with no edit in between). Recording this here "
+    "so no future slot spends another night tracing a PARAMS mechanism in "
+    "extract.py again; PARAMS is left untouched in this edit since nothing "
+    "in this run() path reads it.\n\n"
+    "Given that, this slot targets a mechanism run() actually uses: "
+    "preprocess()'s autocrop block (read directly this session, lines "
+    "around 10897-10923). It trims blank white margin before the fixed "
+    "MAX_LONG_EDGE/MAX_AREA resize budget, but only when the trim would "
+    "remove at least 8% of the original pixel area (cropped_area < 0.92 * "
+    "w0*h0). Grepped this file's full history this session for that 0.92 "
+    "literal: it has never been touched since the 2026-09-03 slot that "
+    "introduced it, and that slot's own docstring states the floor exists "
+    "to stop a single stray antialiased pixel from forcing diff.getbbox() "
+    "to span the full image, not to exclude small genuine margins. The "
+    "same docstring states this eval set's images share a fixed 3539px "
+    "long edge at constant height with width varying per building "
+    "footprint, so a narrower building like Duplex is expected to carry "
+    "more padded top/bottom margin than a wide one like Clinic, a claim "
+    "the docstring itself flags as never directly confirmed (no shell to "
+    "view the images), the same limitation this session has. An 8%-of-"
+    "total-area floor is a high bar for a narrow doc: a real but moderate "
+    "margin (roughly 3-7%) would be measured and then thrown away by this "
+    "gate every single night, never reaching the resize step that would "
+    "have given its real content more of the fixed pixel budget.\n\n"
+    "Change (preprocess() only): the gate loosened from 0.92 to 0.97 "
+    "(minimum removal 8% -> 3%). The cache_dir suffix gained a new "
+    "\"-g97\" marker (it previously encoded only the luminance threshold "
+    "and padding, never the gate fraction, confirmed by re-reading the "
+    "f-string directly) so a PNG cached under the old 8% gate from any "
+    "prior night can never be silently reused through the dst.exists() "
+    "short-circuit. Luminance threshold (12/255) and padding (2%) are "
+    "unchanged. SYSTEM_PROMPT_OVERRIDE, PARAMS, and postprocess() are "
+    "byte-for-byte unchanged, isolating this one variable.\n\n"
+    "Risk, stated honestly: zero generation-time cost, this runs entirely "
+    "inside preprocess() before run()'s timed subprocess window, the same "
+    "as every prior autocrop/sharpen/autocontrast edit. The real risk is "
+    "over-cropping: a smaller real margin is more likely to sit next to "
+    "faint edge content than a large one, so lowering the floor raises "
+    "the chance of clipping something scoreable; the unchanged 2% padding "
+    "is the only guard against that.\n\n"
+    "How to read next slot's log: compare each doc's per-category recall "
+    "against tonight's baseline above, not against the 12-17 numbers, "
+    "since those are now suspect given the PARAMS finding. If Duplex "
+    "windows or wall_types recall rises without precision dropping below "
+    "1.00 on either doc, the margin hypothesis is supported. If nothing "
+    "moves beyond this file's typical night-to-night noise band (roughly "
+    "+/-0.03 to 0.05 on an unchanged config, per results.tsv), these "
+    "renders genuinely carry little blank margin even on the narrower doc, "
+    "a clean no-op. If any category's precision drops below 1.00 for the "
+    "first time, that is over-cropping, and the gate should move back "
+    "toward 0.92, not further down."
+)
+
 # Extraction parameters (mirror extract.py options)
 PARAMS = {
     "mode": "standard",       # quick | standard | comprehensive
@@ -10084,11 +10174,24 @@ def preprocess(image_path: str) -> str:
     How to read next slot's log: if the mechanism never fires (no doc's
     preprocessed image dimensions differ from the pre-crop LANCZOS-target
     dimensions the old code would have produced), that means these renders
-    simply have no material blank margin — a clean no-op, expected F1
+    simply have no material blank margin: a clean no-op, expected F1
     ≈0.7784, distinct from "fired and didn't help." If wall_types or rooms
     F1 drops specifically alongside a confirmed crop, that is the signature
     of over-cropping and the 2% padding should be widened, not the
     threshold loosened.
+
+    exp-autocrop-gate-8pct-to-3pct-catch-smaller-real-margins (2026-12-18,
+    experiment #4 tonight): the 8%-of-area floor above was never revisited
+    since it was introduced, and it exists to stop a single stray
+    antialiased pixel from forcing a full-image bbox (an exact-equality
+    failure mode), not to exclude small genuine margins. Loosened to a 3%
+    floor so a narrower doc's real-but-moderate margin (expected, per this
+    docstring's own fixed-height/variable-width note, never directly
+    confirmed) actually gets trimmed instead of measured and discarded.
+    Luminance threshold and 2% padding unchanged. Cache dir suffix gained a
+    "-g97" marker so a PNG cached under the old 8% gate can't be silently
+    reused. See DESCRIPTION for the full trace, including this session's
+    reading of run() that found PARAMS is never referenced there at all.
 
     exp-autocontrast-before-sharpen (2026-09-04, tonight's 1st slot):
     immediately after the LANCZOS resize and BEFORE the existing UnsharpMask
@@ -10890,7 +10993,7 @@ def preprocess(image_path: str) -> str:
         # autocrop threshold/padding, AND autocontrast cutoff) so a stale PNG
         # produced under a different policy on a prior night can never be
         # silently reused via the dst.exists() short-circuit below.
-        cache_dir = src.parent / f"_preresized_e{MAX_LONG_EDGE}_a{MAX_AREA}_usm1-130-0_acrop-t12-p2_ac1_pal256opt"
+        cache_dir = src.parent / f"_preresized_e{MAX_LONG_EDGE}_a{MAX_AREA}_usm1-130-0_acrop-t12-p2-g97_ac1_pal256opt"
         dst = cache_dir / (src.stem + ".png")
         if dst.exists():
             return str(dst)
@@ -10916,7 +11019,10 @@ def preprocess(image_path: str) -> str:
                 right = min(w0, bbox[2] + pad_x)
                 bottom = min(h0, bbox[3] + pad_y)
                 cropped_area = (right - left) * (bottom - top)
-                if cropped_area < 0.92 * (w0 * h0):
+                # exp-autocrop-gate-8pct-to-3pct-catch-smaller-real-margins
+                # (2026-12-18): gate loosened from 0.92 to 0.97 (minimum
+                # removal 8% -> 3%). See DESCRIPTION for the full trace.
+                if cropped_area < 0.97 * (w0 * h0):
                     rgb = rgb.crop((left, top, right, bottom))
 
             w, h = rgb.size
