@@ -10034,6 +10034,110 @@ DESCRIPTION = (
     "change on the main schema again."
 )
 
+EXPERIMENT_NAME = "exp-unsharp-percent-130-to-175-first-tune-since-introduction"
+DESCRIPTION = (
+    "Lexios autoresearch experiment #2 tonight (2026-12-22). Baseline to "
+    "beat: effective F1=0.8761, read directly from logs/baseline-"
+    "20261222-020006.log this session (this file's on-disk state going "
+    "in, unchanged since 2026-12-21 slot 1's kept-uncommitted exp-demote-"
+    "dead-plumbing-sprinklers-past-doors-rooms): Duplex_A_20110907 "
+    "F1=0.8874 (beams 4/8, doors 14/14, railings_guards 4/4, rooms "
+    "19/21, slabs 20/21, stairs_elevators 2/2, wall_types 5/8, windows "
+    "14/24; Level_1 126.0s, Level_2 344.6s), NBU_MedicalClinic_Arch "
+    "F1=0.8648 (doors 249/254, equipment 2/2, plumbing_fixtures 3/3, "
+    "railings_guards 9/9, rooms 189/269, slabs 3/3, sprinklers 0/10, "
+    "stairs_elevators 3/3, wall_types 5/7, windows 58/58; First_Floor "
+    "541.7s, Second_Floor 511.6s), phantom probes clean both docs.\n\n"
+    "Two already-discarded mechanisms checked and deliberately NOT "
+    "repeated tonight, both read directly from this file's own history "
+    "this session: (1) tonight's own slot 1 (exp-retryscope-demote-"
+    "plumbing-fixtures-past-doors-rooms, logs/exp-20261222-022531.log, "
+    "0.8761->0.7853, discarded) ported the main schema's plumbing_"
+    "fixtures/sprinklers demotion into RETRY_SCOPE_SHRINK; its own log "
+    "shows Duplex F1 dropping to 0.7595 specifically on the image that "
+    "landed on that retry path (Level_1, 358.6s), so another RETRY_"
+    "SCOPE_SHRINK/_FINAL edit is not attempted again tonight without new "
+    "evidence. (2) Swapping rooms/doors key order in the MAIN schema was "
+    "already tried 2026-12-02 slot 2 (0.8014->0.7359, discarded, "
+    "'the key-order swap cost Clinic doors real recall') -- not retried. "
+    "(3) Splitting Duplex's image unconditionally was already tried "
+    "2026-12-13 slot 1 (0.8118->0.7833, discarded): Duplex's beams "
+    "category went from 4/8 to 0/8 because the split seam cut through "
+    "the exact continuous gray line beams needs, which is why the "
+    "currently-live split gate gated on area_bound only (edge-bound "
+    "docs like Duplex take the untouched single-image path) -- so "
+    "widening that gate to also cover Duplex (which I considered before "
+    "finding this entry) repeats a proven failure mode, not a fresh "
+    "lever, and is not attempted tonight either.\n\n"
+    "What tonight's change targets instead: preprocess()'s own sharpen "
+    "step, a lever no slot has touched since its introduction. Grepped "
+    "this file's full history this session for 'UnsharpMask' and "
+    "'percent=1': the call appears at exactly one site (_finish(), "
+    "inside preprocess()) and its parameters (radius=1, percent=130, "
+    "threshold=0) are unchanged since the 2026-09-03 entry that "
+    "introduced it -- every other preprocessing constant in this "
+    "function (autocrop threshold 12/255, autocrop padding 2%, "
+    "autocontrast cutoff=1, MAX_LONG_EDGE=1568, MAX_AREA=1,150,000, the "
+    "2026-12-13 split gate) has since been added, retuned, or gated at "
+    "least once; this one specific number has not, across roughly "
+    "three and a half months of nightly edits.\n\n"
+    "Why this is mechanistically targeted at Duplex's remaining gaps "
+    "specifically, not a blind parameter guess: Duplex's three weak "
+    "categories tonight (beams 4/8, wall_types 5/8, windows 14/24) all "
+    "depend on resolving thin gray linework or small numeral tags, and "
+    "all three have precision 1.00 in every log checked this session -- "
+    "the model is not guessing wrong, it is not seeing the feature at "
+    "all. Unlike Clinic, Duplex is not time-constrained (Level_1 126.0s, "
+    "Level_2 344.6s, both well inside preprocess()'s own ~230s stated "
+    "budget with one retry at most), so its gap is better explained by "
+    "preprocess()'s own fixed ~0.443x downscale (long edge 3539px -> "
+    "1568px, confirmed by this file's own docstring and math re-derived "
+    "this session: 1568/3539=0.443) losing real edge contrast on thin "
+    "linework and small glyphs than by a prompt-wording or time-budget "
+    "gap after this many dedicated beams/wall_types/windows wording "
+    "slots already tried and exhausted (grepped this file's EXPERIMENT_"
+    "NAME history this session: 7+ beams slots, 8+ wall_types slots, "
+    "10+ windows slots since September).\n\n"
+    "Change (preprocess() only, one number, isolated): UnsharpMask's "
+    "percent raised 130->175 inside _finish(), the single shared helper "
+    "both the whole-image path and the split-halves path call, so every "
+    "image gets the identical stronger sharpen uniformly -- not a doc-"
+    "specific branch. radius (1, deliberately kept narrower than the "
+    "gap between adjacent wall lines per the original 2026-09-03 "
+    "rationale) and threshold (0, deliberately ungated on low-contrast "
+    "thin strokes) are both byte-for-byte unchanged, so the specific "
+    "ringing risk that choice of radius was already designed to avoid "
+    "is not reopened -- only the intensity of the contrast boost at "
+    "that same fixed spatial reach increases. Cache dir suffix updated "
+    "_usm1-130-0 -> _usm1-175-0 (and the derived split-path cache dir "
+    "with it) so no stale PNG from a prior night's weaker sharpen can be "
+    "silently reused. SYSTEM_PROMPT_OVERRIDE, RETRY_SCOPE_SHRINK, RETRY_"
+    "SCOPE_SHRINK_FINAL, PARAMS, postprocess(), and every other line of "
+    "preprocess() are byte-for-byte unchanged.\n\n"
+    "Risk, stated honestly, not assumed away: a stronger contrast boost "
+    "can also introduce or exaggerate ringing around an already-"
+    "borderline-legible thin line or small character, which could flip "
+    "a currently-correct read into a miss rather than recover a "
+    "currently-missed one -- the direction of the net effect is not "
+    "established by this session's reasoning alone, only that this "
+    "specific number has never been tested in either direction. Every "
+    "category currently at precision 1.00 staying there is the signal "
+    "this change did not introduce new misreads; a precision drop on "
+    "any category that did not have one before would be the signature "
+    "of over-sharpening, not a reason to push percent higher next time.\n\n"
+    "How to read next slot's log: compare Duplex beams/wall_types/"
+    "windows correct-counts against tonight's 4/8, 5/8, 14/24 baseline "
+    "-- a rise with precision still at or near 1.00 confirms the "
+    "mechanism; a flat result means legibility was not actually this "
+    "function's bottleneck and the next slot should look elsewhere "
+    "(e.g. the split gate's own threshold) rather than pushing percent "
+    "higher again. Confirm Clinic's near-ceiling categories (doors, "
+    "windows, railings_guards, slabs, stairs_elevators, equipment, "
+    "plumbing_fixtures) hold at or near tonight's counts, since this "
+    "change is uniform across both docs and should not selectively "
+    "regress the doc that was not the target."
+)
+
 # Extraction parameters (mirror extract.py options)
 PARAMS = {
     "mode": "standard",       # quick | standard | comprehensive
@@ -10830,6 +10934,24 @@ def preprocess(image_path: str) -> str:
     losing more relative resolution than a narrow one. Every other sheet
     takes the single-image path unchanged. See DESCRIPTION for the full
     trace against tonight's slot 1 (unconditional split, discarded).
+
+    exp-unsharp-percent-130-to-175-first-tune-since-introduction
+    (2026-12-22, experiment #2 tonight): raises the UnsharpMask applied in
+    _finish() below from percent=130 to percent=175. radius (1) and
+    threshold (0) are byte-for-byte unchanged, so the spatial reach and
+    the low-contrast gating this value was originally chosen to avoid
+    ringing on dense linework (see the 2026-09-03 entry above) are both
+    untouched -- only the intensity of the contrast boost at that same
+    fixed radius changes. Grepped this file's full EXPERIMENT_NAME/
+    preprocess() history this session: percent=130 has never been
+    revisited since its 2026-09-03 introduction, across 100+ nights that
+    retuned nearly every other preprocessing/prompt/cap value repeatedly
+    (crop threshold, autocontrast cutoff, MAX_LONG_EDGE/MAX_AREA, the
+    split gate above) -- this specific number is a genuinely untried
+    lever, not a repeat. Cache dir suffix updated from _usm1-130-0 to
+    _usm1-175-0 (and the split path's cache dir, which is derived from
+    this same string) so a PNG cached under the old value can never be
+    silently reused. See DESCRIPTION for the full risk trace.
     """
     import subprocess as _sp
     if not hasattr(_sp, "_claude_arg_fix_applied"):
@@ -11447,7 +11569,7 @@ def preprocess(image_path: str) -> str:
         # autocrop threshold/padding, AND autocontrast cutoff) so a stale PNG
         # produced under a different policy on a prior night can never be
         # silently reused via the dst.exists() short-circuit below.
-        cache_dir = src.parent / f"_preresized_e{MAX_LONG_EDGE}_a{MAX_AREA}_usm1-130-0_acrop-t12-p2_ac1_pal256opt"
+        cache_dir = src.parent / f"_preresized_e{MAX_LONG_EDGE}_a{MAX_AREA}_usm1-175-0_acrop-t12-p2_ac1_pal256opt"
         dst = cache_dir / (src.stem + ".png")
         if dst.exists():
             return str(dst)
@@ -11487,7 +11609,7 @@ def preprocess(image_path: str) -> str:
             def _finish(img):
                 img = ImageOps.autocontrast(img, cutoff=1)
                 img = img.filter(
-                    ImageFilter.UnsharpMask(radius=1, percent=130, threshold=0)
+                    ImageFilter.UnsharpMask(radius=1, percent=175, threshold=0)
                 )
                 return img.convert("P", palette=Image.ADAPTIVE, colors=256)
 
