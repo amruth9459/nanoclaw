@@ -7541,7 +7541,7 @@ If, while working through steps 1-2, this sheet already shows the institutional-
 
 7. windows: read the exact tag next to each window symbol -- on this kind of plan it is often a bare 1-3 digit number (e.g. "9", "23"), not an alphanumeric code like a door tag, so do not skip a window or omit its tag just because it is a lone number, and do not confuse it with a nearby dimension string; never invent one. Count small or high windows (bathroom, utility, stairwell) too, not just the prominent ones. Many plans repeat the exact same window type across several rooms (same size window in multiple bedrooms, for example) -- list one entry per physical window symbol you can actually see, not one entry per distinct type or size, and keep scanning for every other window that shares a type you have already logged once. Window tags on this kind of drawing usually run in one ascending, mostly-consecutive numeric sequence as you move around the building -- after your first pass, check your own found tags for a gap in that sequence (for example, you have 13 and 15 but not 14) and look again at that specific spot for a real window symbol you may have skipped inside a dense cluster of similar-looking windows; never invent a tag to fill a gap, only look harder for a real one. That gap-check only catches a single isolated miss bracketed by tags you already found on both sides -- it cannot catch several consecutive windows in the same cluster all skipped together, since there is then no bracketing tag to reveal a hole. For that case, sweep each level's exterior wall line once, room by room in one consistent direction, and count every window symbol along it as you go, the same spatial-sweep discipline used below for rooms and doors, rather than relying on tag continuity alone to judge a cluster complete.
 
-rooms: one entry per physical room actually labeled, not per unique name. Repeated names (two "Living Room"s in mirrored units, several "Exam Room"s down a corridor) are separate rooms, each its own entry. This also covers the same generic label recurring at points spread far apart across one level, not only when two copies sit close together -- a label like ROOF on a building with several separate roof sections, or a corridor name repeated down a different, distant wing, is still one new room entry each time you see that exact text printed again at a different, physically distinct spot on the sheet, the same as a repeat found a few words below inside one tight cluster; do not collapse widely separated repeats of a generic label down to a single entry just because they share a name. A tight cluster of several small rooms that all share the identical name sometimes prints that one name two or three times in close succession, each copy overlapping or clipped by the next, instead of once cleanly per room -- when you can actually make out more than one distinguishable copy of that same name stacked together in one spot (not merely one bolder or smudged instance), list one room entry per copy you can tell apart, including a copy that is only partly legible, rather than collapsing the cluster down to its single clearest copy; do not add an extra copy just because an area looks crowded if you cannot actually see a second copy of the text there. Some rooms are instead labeled with an explicit numbered sequence rather than a repeated identical name (for example "GEN. DENT. DTR #4", "#5", "#7", or "OH DTR #1", "#2"), especially in a dense row of small similarly-sized rooms where neighboring numbered labels commonly overlap or clip each other -- after your first pass, check your own found numbers in such a sequence for a gap (for example you have #5 and #7 but not #6) and look again at that specific spot for a room label that may have been clipped or skipped by an overlapping neighbor; never invent a number to fill a gap, only look harder for a real one. Transcribe a partly covered label with the legible part. On a duplex or any plan with two or more mirrored/repeated units, if one unit's copy of a room label is fully legible while its mirrored counterpart's own copy instead runs into or overlaps a neighboring door or window tag so only a fragment of it survives (for example "Utili" bleeding into an adjacent door tag), transcribe that fragment as the same full name its legible mirrored counterpart already gave you rather than the bare fragment or a skip -- the two units share the same room program by construction, the same mirrored-unit certainty step 1 already relies on for a second stair, applied here only to completing a fragment you can actually see some of, never to adding a room with no visible trace of it at all. Many of these labels are themselves clipped abbreviations ending in a period rather than full English words (for example "CMDR.", "SGT.", "MGR.", "ADMIN.", "ELEC.", "CONF.", "SUPV.", "JAN.") -- copy that exact clipped form and its period rather than silently expanding it into the full word it stands for, since writing "Commander" for a label printed "CMDR." is not what transcribing verbatim means here. Some of these clipped labels are instead bare acronyms with no trailing period at all, printed as a short string of capital letters that IS the complete label rather than a shortening of a longer word printed elsewhere (for example "TRMT", "APPMTS", "DTR", "PES", "DIPC", "BMET", "NCOIC", "ADP", "RMO", "BEE", "OH", "WTS", "MSRS", "MDIS", "IS") -- copy that acronym exactly as printed and do not expand it into the full term it stands for, the same verbatim principle as the period-terminated case just above, applied here to a label that was never shortened with a period in the first place. When two neighboring room labels sit close enough to print as one running stretch of text with no gap between them (for example one room's label ending exactly where the next room's own tag or name begins, so it reads as a single garbled word), treat it as the two separate labels it actually is and list each as its own room entry, rather than one combined name or dropping the second one. If a label has more than one word or a slash-separated second use, transcribe the whole thing exactly as printed, in order -- do not shorten it down to just its most prominent word, since the qualifier can be what makes it a different room from a plainer same-word room elsewhere on the same sheet (a "WAITING / ACTIVITY AREA" is not the same room as a plain "WAITING"). On a floor with multiple corridors or wings, sweep them in one consistent spatial order -- for example left to right along the nearest corridor, then the next corridor or wing -- instead of covering the first area you notice thoroughly and the rest more lightly; do this as a single ordered pass, not a second scan, and reuse that same spatial order for doors next.
+rooms: one entry per physical room actually labeled, not per unique name. Repeated names (two "Living Room"s in mirrored units, several "Exam Room"s down a corridor) are separate rooms, each its own entry. This also covers the same generic label recurring at points spread far apart across one level, not only when two copies sit close together -- a label like ROOF on a building with several separate roof sections, or a corridor name repeated down a different, distant wing, is still one new room entry each time you see that exact text printed again at a different, physically distinct spot on the sheet, the same as a repeat found a few words below inside one tight cluster; do not collapse widely separated repeats of a generic label down to a single entry just because they share a name. A tight cluster of several small rooms that all share the identical name sometimes prints that one name two or three times in close succession, each copy overlapping or clipped by the next, instead of once cleanly per room -- when you can actually make out more than one distinguishable copy of that same name stacked together in one spot (not merely one bolder or smudged instance), list one room entry per copy you can tell apart, including a copy that is only partly legible, rather than collapsing the cluster down to its single clearest copy; do not add an extra copy just because an area looks crowded if you cannot actually see a second copy of the text there. Some rooms are instead labeled with an explicit numbered sequence rather than a repeated identical name (for example "GEN. DENT. DTR #4", "#5", "#7", or "OH DTR #1", "#2"), especially in a dense row of small similarly-sized rooms where neighboring numbered labels commonly overlap or clip each other -- after your first pass, check your own found numbers in such a sequence for a gap (for example you have #5 and #7 but not #6) and look again at that specific spot for a room label that may have been clipped or skipped by an overlapping neighbor; never invent a number to fill a gap, only look harder for a real one. Transcribe a partly covered label with the legible part. On a duplex or any plan with two or more mirrored/repeated units, if one unit's copy of a room label is fully legible while its mirrored counterpart's own copy instead runs into or overlaps a neighboring door or window tag so only a fragment of it survives (for example "Utili" bleeding into an adjacent door tag), transcribe that fragment as the same full name its legible mirrored counterpart already gave you rather than the bare fragment or a skip -- the two units share the same room program by construction, the same mirrored-unit certainty step 1 already relies on for a second stair, applied here only to completing a fragment you can actually see some of, never to adding a room with no visible trace of it at all. Many of these labels are themselves clipped abbreviations ending in a period rather than full English words (for example "CMDR.", "SGT.", "MGR.", "ADMIN.", "ELEC.", "CONF.", "SUPV.", "JAN.") -- copy that exact clipped form and its period rather than silently expanding it into the full word it stands for, since writing "Commander" for a label printed "CMDR." is not what transcribing verbatim means here. Some of these clipped labels are instead bare acronyms with no trailing period at all, printed as a short string of capital letters that IS the complete label rather than a shortening of a longer word printed elsewhere (for example "TRMT", "APPMTS", "DTR", "PES", "DIPC", "BMET", "NCOIC", "ADP", "RMO", "BEE", "OH", "WTS", "MSRS", "MDIS", "IS") -- copy that acronym exactly as printed and do not expand it into the full term it stands for, the same verbatim principle as the period-terminated case just above, applied here to a label that was never shortened with a period in the first place. When two neighboring room labels sit close enough to print as one running stretch of text with no gap between them (for example one room's label ending exactly where the next room's own tag or name begins, so it reads as a single garbled word), treat it as the two separate labels it actually is and list each as its own room entry, rather than one combined name or dropping the second one. If a label has more than one word or a slash-separated second use, transcribe the whole thing exactly as printed, in order -- do not shorten it down to just its most prominent word, since the qualifier can be what makes it a different room from a plainer same-word room elsewhere on the same sheet (a "WAITING / ACTIVITY AREA" is not the same room as a plain "WAITING"). On a floor with multiple corridors or wings, sweep them in one consistent spatial order -- for example left to right along the nearest corridor, then the next corridor or wing -- instead of covering the first area you notice thoroughly and the rest more lightly; do this as a single ordered pass, not a second scan, and reuse that same spatial order for doors next. Before closing out this level's rooms, also cross-check its count in reverse against the doors you already found for this level: most private rooms (not open corridors or waiting areas) have their own door, so a room count sitting well below the door count is itself a sign of unfound rooms, not just unfound doors -- look again once at whichever corridor or wing was swept fastest for an overlapping or partly-clipped label before closing out, the same recheck step 8 below already performs for doors. Only list a room whose label is actually legible; never invent one just to match a count.
 
 8. doors: each only needs the shared "location" value from above, so list every door symbol as its own entry (one per door, not deduped), including closet, bathroom, pantry, and utility doors, which are the ones a fast pass skips first, sweeping in the same spatial order rooms above just used. Before closing out this level's doors, do one quick cross-check against your own step 7 room count: most private enclosed rooms (cubicles, offices, exam/treatment rooms, toilets, storage closets -- not open corridors or open waiting areas) have their own door, so if this level's door count sits well below its private-room count, look again specifically at any dense row of small adjacent rooms where overlapping swing arcs are the most common reason a real door symbol gets skipped on a first pass -- but still list only a door whose symbol you can actually identify, never one invented just to match the room count. Doors are capped at 160 instances on this image, rooms at 160; windows stay capped at 36; slabs (step 5, above) stays capped at 15. Stop each at its cap in scanning order and move on, do not push past it, and do not return to a finished category later. On a very dense drawing this cap is what keeps the response closing in time at all.
 
@@ -10034,108 +10034,81 @@ DESCRIPTION = (
     "change on the main schema again."
 )
 
-EXPERIMENT_NAME = "exp-unsharp-percent-130-to-175-first-tune-since-introduction"
+EXPERIMENT_NAME = "exp-rooms-doorcount-crosscheck-reverse-of-step8"
 DESCRIPTION = (
-    "Lexios autoresearch experiment #2 tonight (2026-12-22). Baseline to "
-    "beat: effective F1=0.8761, read directly from logs/baseline-"
-    "20261222-020006.log this session (this file's on-disk state going "
-    "in, unchanged since 2026-12-21 slot 1's kept-uncommitted exp-demote-"
-    "dead-plumbing-sprinklers-past-doors-rooms): Duplex_A_20110907 "
-    "F1=0.8874 (beams 4/8, doors 14/14, railings_guards 4/4, rooms "
-    "19/21, slabs 20/21, stairs_elevators 2/2, wall_types 5/8, windows "
-    "14/24; Level_1 126.0s, Level_2 344.6s), NBU_MedicalClinic_Arch "
-    "F1=0.8648 (doors 249/254, equipment 2/2, plumbing_fixtures 3/3, "
+    "Experiment #3 tonight (2026-12-22). Baseline to beat: effective "
+    "F1=0.8761, read directly from logs/baseline-20261222-020006.log this "
+    "session: Duplex_A_20110907 F1=0.8874 (beams 4/8, doors 14/14, "
+    "railings_guards 4/4, rooms 19/21, slabs 20/21, stairs_elevators 2/2, "
+    "wall_types 5/8, windows 14/24), NBU_MedicalClinic_Arch F1=0.8648 "
+    "(doors 249/254, equipment 2/2, plumbing_fixtures 3/3, "
     "railings_guards 9/9, rooms 189/269, slabs 3/3, sprinklers 0/10, "
-    "stairs_elevators 3/3, wall_types 5/7, windows 58/58; First_Floor "
-    "541.7s, Second_Floor 511.6s), phantom probes clean both docs.\n\n"
-    "Two already-discarded mechanisms checked and deliberately NOT "
-    "repeated tonight, both read directly from this file's own history "
-    "this session: (1) tonight's own slot 1 (exp-retryscope-demote-"
-    "plumbing-fixtures-past-doors-rooms, logs/exp-20261222-022531.log, "
-    "0.8761->0.7853, discarded) ported the main schema's plumbing_"
-    "fixtures/sprinklers demotion into RETRY_SCOPE_SHRINK; its own log "
-    "shows Duplex F1 dropping to 0.7595 specifically on the image that "
-    "landed on that retry path (Level_1, 358.6s), so another RETRY_"
-    "SCOPE_SHRINK/_FINAL edit is not attempted again tonight without new "
-    "evidence. (2) Swapping rooms/doors key order in the MAIN schema was "
-    "already tried 2026-12-02 slot 2 (0.8014->0.7359, discarded, "
-    "'the key-order swap cost Clinic doors real recall') -- not retried. "
-    "(3) Splitting Duplex's image unconditionally was already tried "
-    "2026-12-13 slot 1 (0.8118->0.7833, discarded): Duplex's beams "
-    "category went from 4/8 to 0/8 because the split seam cut through "
-    "the exact continuous gray line beams needs, which is why the "
-    "currently-live split gate gated on area_bound only (edge-bound "
-    "docs like Duplex take the untouched single-image path) -- so "
-    "widening that gate to also cover Duplex (which I considered before "
-    "finding this entry) repeats a proven failure mode, not a fresh "
-    "lever, and is not attempted tonight either.\n\n"
-    "What tonight's change targets instead: preprocess()'s own sharpen "
-    "step, a lever no slot has touched since its introduction. Grepped "
-    "this file's full history this session for 'UnsharpMask' and "
-    "'percent=1': the call appears at exactly one site (_finish(), "
-    "inside preprocess()) and its parameters (radius=1, percent=130, "
-    "threshold=0) are unchanged since the 2026-09-03 entry that "
-    "introduced it -- every other preprocessing constant in this "
-    "function (autocrop threshold 12/255, autocrop padding 2%, "
-    "autocontrast cutoff=1, MAX_LONG_EDGE=1568, MAX_AREA=1,150,000, the "
-    "2026-12-13 split gate) has since been added, retuned, or gated at "
-    "least once; this one specific number has not, across roughly "
-    "three and a half months of nightly edits.\n\n"
-    "Why this is mechanistically targeted at Duplex's remaining gaps "
-    "specifically, not a blind parameter guess: Duplex's three weak "
-    "categories tonight (beams 4/8, wall_types 5/8, windows 14/24) all "
-    "depend on resolving thin gray linework or small numeral tags, and "
-    "all three have precision 1.00 in every log checked this session -- "
-    "the model is not guessing wrong, it is not seeing the feature at "
-    "all. Unlike Clinic, Duplex is not time-constrained (Level_1 126.0s, "
-    "Level_2 344.6s, both well inside preprocess()'s own ~230s stated "
-    "budget with one retry at most), so its gap is better explained by "
-    "preprocess()'s own fixed ~0.443x downscale (long edge 3539px -> "
-    "1568px, confirmed by this file's own docstring and math re-derived "
-    "this session: 1568/3539=0.443) losing real edge contrast on thin "
-    "linework and small glyphs than by a prompt-wording or time-budget "
-    "gap after this many dedicated beams/wall_types/windows wording "
-    "slots already tried and exhausted (grepped this file's EXPERIMENT_"
-    "NAME history this session: 7+ beams slots, 8+ wall_types slots, "
-    "10+ windows slots since September).\n\n"
-    "Change (preprocess() only, one number, isolated): UnsharpMask's "
-    "percent raised 130->175 inside _finish(), the single shared helper "
-    "both the whole-image path and the split-halves path call, so every "
-    "image gets the identical stronger sharpen uniformly -- not a doc-"
-    "specific branch. radius (1, deliberately kept narrower than the "
-    "gap between adjacent wall lines per the original 2026-09-03 "
-    "rationale) and threshold (0, deliberately ungated on low-contrast "
-    "thin strokes) are both byte-for-byte unchanged, so the specific "
-    "ringing risk that choice of radius was already designed to avoid "
-    "is not reopened -- only the intensity of the contrast boost at "
-    "that same fixed spatial reach increases. Cache dir suffix updated "
-    "_usm1-130-0 -> _usm1-175-0 (and the derived split-path cache dir "
-    "with it) so no stale PNG from a prior night's weaker sharpen can be "
-    "silently reused. SYSTEM_PROMPT_OVERRIDE, RETRY_SCOPE_SHRINK, RETRY_"
-    "SCOPE_SHRINK_FINAL, PARAMS, postprocess(), and every other line of "
-    "preprocess() are byte-for-byte unchanged.\n\n"
-    "Risk, stated honestly, not assumed away: a stronger contrast boost "
-    "can also introduce or exaggerate ringing around an already-"
-    "borderline-legible thin line or small character, which could flip "
-    "a currently-correct read into a miss rather than recover a "
-    "currently-missed one -- the direction of the net effect is not "
-    "established by this session's reasoning alone, only that this "
-    "specific number has never been tested in either direction. Every "
-    "category currently at precision 1.00 staying there is the signal "
-    "this change did not introduce new misreads; a precision drop on "
-    "any category that did not have one before would be the signature "
-    "of over-sharpening, not a reason to push percent higher next time.\n\n"
-    "How to read next slot's log: compare Duplex beams/wall_types/"
-    "windows correct-counts against tonight's 4/8, 5/8, 14/24 baseline "
-    "-- a rise with precision still at or near 1.00 confirms the "
-    "mechanism; a flat result means legibility was not actually this "
-    "function's bottleneck and the next slot should look elsewhere "
-    "(e.g. the split gate's own threshold) rather than pushing percent "
-    "higher again. Confirm Clinic's near-ceiling categories (doors, "
-    "windows, railings_guards, slabs, stairs_elevators, equipment, "
-    "plumbing_fixtures) hold at or near tonight's counts, since this "
-    "change is uniform across both docs and should not selectively "
-    "regress the doc that was not the target."
+    "stairs_elevators 3/3, wall_types 5/7, windows 58/58), phantom probes "
+    "clean both docs. Slot 1 tonight (porting the plumbing_fixtures "
+    "demotion into RETRY_SCOPE_SHRINK) measured 0.7853 and was discarded; "
+    "slot 2 (UnsharpMask percent 130->175 in preprocess()) measured "
+    "0.8196 and was discarded -- read both logs directly this session, "
+    "not assumed. Neither touched SYSTEM_PROMPT_OVERRIDE's main schema "
+    "rooms/doors text, so this slot does not repeat or conflict with "
+    "either.\n\n"
+    "What tonight's change targets: on the SAME image, with the SAME "
+    "spatial-sweep instruction, Clinic's doors recall is 0.98 (249/254, "
+    "5 missed) while rooms recall is only 0.70-0.83 across recent logs "
+    "(189/269 tonight, 116/269 and 221/269 on other nights this week, "
+    "read directly from logs/baseline-20261221-020007.log and "
+    "logs/exp-20261222-025423.log) -- a large, consistent asymmetry "
+    "between two categories swept the same way on the same sheet. Read "
+    "SYSTEM_PROMPT_OVERRIDE's live step 8 (doors) directly this session: "
+    "it already has a one-directional cross-check -- 'if this level's "
+    "door count sits well below its private-room count, look again' -- "
+    "that uses the room count as a floor to recover missed doors. "
+    "Grepped the live 'rooms:' paragraph (between steps 7 and 8) for the "
+    "reverse and found no match: rooms has a numbered-sequence gap check "
+    "and a mirrored-unit/overlap-cluster check, but nothing that uses "
+    "the doors count as a floor for rooms, even though the same "
+    "structural fact step 8 relies on (most private rooms have their "
+    "own door) implies the reverse just as validly: in a dense "
+    "institutional building, a door count that outpaces the room count "
+    "found so far is itself evidence of unfound rooms, not just unfound "
+    "doors. This is the one asymmetric lever left in the cross-check "
+    "mechanism family (exp-schema-key-order-match-priority-instructions, "
+    "2026-10-12, kept; exp-doors-roomcount-crosscheck-dense-cubicle-rows, "
+    "which added the existing one-directional check) that has never been "
+    "applied in the opposite direction, and it targets rooms' real, "
+    "still-open recall gap directly rather than another individual "
+    "abbreviation or acronym (8+ of those already tried this file's "
+    "history, each with diminishing single-digit returns per their own "
+    "DESCRIPTIONs).\n\n"
+    "Change (SYSTEM_PROMPT_OVERRIDE only, one sentence appended to the "
+    "end of the 'rooms:' paragraph, nothing else touched): before closing "
+    "out this level's rooms, cross-check the room count against the "
+    "doors already found for this level (doors is filled first in JSON "
+    "key order, per the validated key-order-drives-fill-order finding, "
+    "so this number already exists when rooms is being closed out) -- if "
+    "rooms sits well below doors, look again at whichever corridor or "
+    "wing was swept fastest for an overlapping or partly-clipped label, "
+    "same as step 8 already does for doors, but only list a room whose "
+    "label is actually legible, never invented to match a count. No cap, "
+    "schema key, step number, or any other category's text changed; "
+    "PARAMS, preprocess(), and postprocess() are byte-for-byte unchanged.\n\n"
+    "No-op / inertness argument for Duplex, checked directly against "
+    "tonight's baseline log: rooms (19) already exceeds doors (14) there, "
+    "so 'rooms well below doors' can never fire by construction -- "
+    "consistent with a small residential plan where open-plan rooms "
+    "(living/dining areas, hallways) commonly have no door of their own, "
+    "the mirror image of why step 8's existing check doesn't fire on "
+    "every level either. This is a pure no-op on Duplex.\n\n"
+    "How to read next slot's log: Clinic rooms correct-count rising above "
+    "tonight's cited range with precision staying at or near 1.00 "
+    "confirms the reverse check recovered real rooms; Duplex's 8 "
+    "categories staying at tonight's cited counts confirms the no-op "
+    "argument above. If Clinic rooms is flat, the likely cause is the "
+    "same retry-timeout cascade already named in the prior slot's "
+    "DESCRIPTION (First_Floor/Second_Floor both regularly exceed 300s "
+    "and fall through to RETRY_SCOPE_SHRINK or RETRY_SCOPE_SHRINK_FINAL, "
+    "neither touched tonight) rather than this check -- the next slot "
+    "should then port the same reverse cross-check into those two retry "
+    "strings instead of retrying it here again."
 )
 
 # Extraction parameters (mirror extract.py options)
@@ -10934,24 +10907,6 @@ def preprocess(image_path: str) -> str:
     losing more relative resolution than a narrow one. Every other sheet
     takes the single-image path unchanged. See DESCRIPTION for the full
     trace against tonight's slot 1 (unconditional split, discarded).
-
-    exp-unsharp-percent-130-to-175-first-tune-since-introduction
-    (2026-12-22, experiment #2 tonight): raises the UnsharpMask applied in
-    _finish() below from percent=130 to percent=175. radius (1) and
-    threshold (0) are byte-for-byte unchanged, so the spatial reach and
-    the low-contrast gating this value was originally chosen to avoid
-    ringing on dense linework (see the 2026-09-03 entry above) are both
-    untouched -- only the intensity of the contrast boost at that same
-    fixed radius changes. Grepped this file's full EXPERIMENT_NAME/
-    preprocess() history this session: percent=130 has never been
-    revisited since its 2026-09-03 introduction, across 100+ nights that
-    retuned nearly every other preprocessing/prompt/cap value repeatedly
-    (crop threshold, autocontrast cutoff, MAX_LONG_EDGE/MAX_AREA, the
-    split gate above) -- this specific number is a genuinely untried
-    lever, not a repeat. Cache dir suffix updated from _usm1-130-0 to
-    _usm1-175-0 (and the split path's cache dir, which is derived from
-    this same string) so a PNG cached under the old value can never be
-    silently reused. See DESCRIPTION for the full risk trace.
     """
     import subprocess as _sp
     if not hasattr(_sp, "_claude_arg_fix_applied"):
@@ -11569,7 +11524,7 @@ def preprocess(image_path: str) -> str:
         # autocrop threshold/padding, AND autocontrast cutoff) so a stale PNG
         # produced under a different policy on a prior night can never be
         # silently reused via the dst.exists() short-circuit below.
-        cache_dir = src.parent / f"_preresized_e{MAX_LONG_EDGE}_a{MAX_AREA}_usm1-175-0_acrop-t12-p2_ac1_pal256opt"
+        cache_dir = src.parent / f"_preresized_e{MAX_LONG_EDGE}_a{MAX_AREA}_usm1-130-0_acrop-t12-p2_ac1_pal256opt"
         dst = cache_dir / (src.stem + ".png")
         if dst.exists():
             return str(dst)
@@ -11609,7 +11564,7 @@ def preprocess(image_path: str) -> str:
             def _finish(img):
                 img = ImageOps.autocontrast(img, cutoff=1)
                 img = img.filter(
-                    ImageFilter.UnsharpMask(radius=1, percent=175, threshold=0)
+                    ImageFilter.UnsharpMask(radius=1, percent=130, threshold=0)
                 )
                 return img.convert("P", palette=Image.ADAPTIVE, colors=256)
 
