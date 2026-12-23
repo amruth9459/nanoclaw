@@ -637,3 +637,4 @@ exp83-fix-exp72-80-regressions-76-docs	2026-04-24	1.0000	76	0.00	Apply all missi
 2026-12-22T09:03:23Z	exp-20261222-034636	Experiment #4 tonight (2026-12-22). Baseline to beat: effect	0.8761	0.7929	0.0	discarded
 2026-12-23T07:49:54Z	exp-20261223-022416	Lexios autoresearch experiment #1 tonight (2026-12-23). Base	0.8061	0.7881	0.0	discarded
 2026-12-23T08:15:12Z	exp-20261223-024954	Lexios autoresearch experiment #2 tonight (2026-12-23). Base	0.8061	0.8502	0.0	kept-uncommitted
+2026-12-23T08:37:01Z	exp-20261223-031512	Lexios autoresearch experiment #3 tonight (2026-12-23). Base	0.8502	0.8344	0.0	discarded
