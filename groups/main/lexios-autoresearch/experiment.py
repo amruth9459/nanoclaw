@@ -7525,7 +7525,7 @@ Return a JSON object with only the keys below that have findings:
 
 Priority order (stop enumerating a category once handled, never revisit it). Every category below counts equally toward this image's score no matter how many instances it has, so steps 1-6 (each a handful of instances at most) come before steps 7-8 (doors capped at 160, rooms capped at 160, windows capped at 36): finishing steps 1-6 first banks that many complete categories cheaply, instead of risking several of them never being reached if a capped category runs long. Step 9 (plumbing_fixtures, then sprinklers) comes last, after doors and rooms: neither has a visible symbol drawn on this renderer, so give doors and rooms first claim on whatever time is left instead.
 
-If, while working through steps 1-2, this sheet already shows the institutional-density tell -- a corridor lined with many small, similarly-sized rooms (offices, exam rooms, cubicles, patient rooms) repeating down its length, the kind a hospital, clinic, or office building has and a small house or duplex does not -- treat steps 3-6 as one quick pass each with no optional second look: skip beams' and wall_types' own "look again" re-checks below, list only what you actually see on the first pass through each, and move straight on, so doors and rooms (steps 7-8) keep most of the time that density demands. A sheet that instead reads as a small house, duplex, or any plan with only a handful of rooms per level has no such time pressure -- give steps 1-6 their full treatment there, look-again passes included, exactly as written below.
+If, while working through steps 1-2, this sheet already shows the institutional-density tell -- a corridor lined with many small, similarly-sized rooms (offices, exam rooms, cubicles, patient rooms) repeating down its length, the kind a hospital, clinic, or office building has and a small house or duplex does not -- treat steps 3-6 as one quick pass each with no optional second look: skip beams' own "look again" re-check below, list only what you actually see on the first pass through each, and move straight on, so doors and rooms (steps 7-8) keep most of the time that density demands. wall_types' own re-checks in step 2 are not skipped on a dense sheet: if your first pass found 3 or fewer categories, take one more look at the restroom walls and along the inside face of the exterior walls for the position-based categories step 2 describes, and list only what the linework actually shows. A sheet that instead reads as a small house, duplex, or any plan with only a handful of rooms per level has no such time pressure -- give steps 1-6 their full treatment there, look-again passes included, exactly as written below.
 
 1. stairs_elevators first, usually few, list all. On a duplex or any plan with two or more mirrored/repeated units, each unit normally has its own staircase even when the symbols look identical in mirrored positions: if you found only one stair on a plan with 2+ repeated units, look again at the unit that has not yielded one before moving on, and if it is still not visible, add a second stairs_elevators entry matching the first's type. A second staircase on a mirrored-unit building is near-certain even when its symbol is hard to isolate.
 
@@ -10157,6 +10157,17 @@ DESCRIPTION = (
     "band is a header beam, one entry per visible band. Limited to house or "
     "duplex sheets because Clinic has no beams in ground truth. Level 1 may "
     "gain up to two unmatched entries from its own two bands."
+)
+
+EXPERIMENT_NAME = "exp-walltypes-recheck-restored-on-dense-sheets"
+DESCRIPTION = (
+    "2026-12-24 slot 2. Baseline 0.8975. Clinic wall_types 3/7. The dense-"
+    "sheet paragraph skips the wall_types second look to save time, but "
+    "Clinic sheets now read in 62.6s and 57.1s against a 300s kill time "
+    "(logs/exp-20261224-020259.log). Restores that look on dense sheets and "
+    "points it at restroom walls and the inside face of exterior walls. "
+    "Duplex never takes the dense branch. One more category would add about "
+    "0.006 overall, which is inside run-to-run noise."
 )
 
 # Extraction parameters (mirror extract.py options)
