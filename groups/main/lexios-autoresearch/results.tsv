@@ -640,3 +640,6 @@ exp83-fix-exp72-80-regressions-76-docs	2026-04-24	1.0000	76	0.00	Apply all missi
 2026-12-23T08:37:01Z	exp-20261223-031512	Lexios autoresearch experiment #3 tonight (2026-12-23). Base	0.8502	0.8344	0.0	discarded
 2026-12-23T09:04:24Z	exp-20261223-033701	Lexios autoresearch experiment #4 tonight (2026-12-23). Base	0.8502	0.8355	0.0	discarded
 2026-12-24T07:08:16Z	exp-20261224-020259	2026-12-24 slot 1. Baseline 0.8926 (logs/baseline-20261224-0	0.8926	0.8975	0.0	kept
+2026-12-24T07:16:48Z	exp-20261224-020816	2026-12-24 slot 2. Baseline 0.8975. Clinic wall_types 3/7. T	0.8975	0.8546	0.0	discarded
+2026-12-24T07:22:24Z	exp-20261224-021648	2026-12-24 slot 3. Baseline 0.8975. wall_types swings most b	0.8975	0.9132	0.0	kept
+2026-12-24T07:27:37Z	exp-20261224-022224	2026-12-24 slot 4. Baseline 0.9132. The Clinic First_Floor s	0.9132	0.8469	0.0	discarded
